@@ -273,7 +273,7 @@ El archivo `assets/charlas_cc_unsaac.csv` está integrado en el proyecto. El adm
 
 El acceso con Google acepta ?nicamente direcciones con el formato `123456@unsaac.edu.pe` (seis d?gitos exactos). La app env?a `hd=unsaac.edu.pe` como sugerencia al selector de Google y valida el correo; la base de datos bloquea las cuentas Google que no cumplen el formato.
 
-1. En Google Cloud Console, crea un OAuth Client ID de tipo **Web application**. A?ade como redirect URI `https://syltfcljcnexlqasunqf.supabase.co/auth/v1/callback`.
+1. En Google Cloud Console, crea un OAuth Client ID de tipo **Web application**. Añade como redirect URI `https://tfcljcnexlqasunqf.supabase.co/auth/v1/callback`.
 2. En Supabase, abre **Authentication > Providers > Google**, habil?talo y registra el Client ID y Client Secret de Google.
 3. En **Authentication > URL Configuration > Additional Redirect URLs**, agrega `asisteunsaac://login-callback`.
 4. Ejecuta `supabase/migrations/20261202_google_email_guard.sql` en el SQL Editor despu?s de la migraci?n de seguridad existente.
