@@ -7,8 +7,8 @@ import '../../core/widgets/page_widgets.dart';
 import '../../shared/widgets/charla_widgets.dart';
 import '../asistencia/domain/asistencia.dart';
 import '../asistencia/presentation/asistencia_providers.dart';
-import '../auth/domain/perfil.dart';
 import '../auth/presentation/auth_providers.dart';
+import '../auth/presentation/profile_page.dart';
 import '../charlas/presentation/charlas_providers.dart';
 
 class AdminPanelPage extends ConsumerWidget {
@@ -74,7 +74,13 @@ class AdminPanelPage extends ConsumerWidget {
                         tooltip: 'Mi perfil',
                         color: Colors.white,
                         background: Colors.white.withValues(alpha: 0.16),
-                        onPressed: () => _mostrarPerfil(context, ref, perfil),
+                        onPressed: perfil == null
+                            ? null
+                            : () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => ProfilePage(perfil: perfil),
+                                ),
+                              ),
                       ),
                       const SizedBox(width: 8),
                       CircleIconButton(
@@ -218,66 +224,6 @@ class AdminPanelPage extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  void _mostrarPerfil(BuildContext context, WidgetRef ref, Perfil? perfil) {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Mi perfil'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '${perfil?.nombres ?? ''} ${perfil?.apellidos ?? ''}'.trim(),
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Rol: ${perfil?.rol ?? 'administrador'}',
-              style: const TextStyle(color: AppColors.textSecondary),
-            ),
-          ],
-        ),
-        actions: [
-          if (!ref.read(authControllerProvider.notifier).tieneGoogleVinculado)
-            TextButton.icon(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-                _vincularGoogle(context, ref);
-              },
-              icon: const Icon(Icons.link_rounded),
-              label: const Text('Vincular Google institucional'),
-            ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cerrar'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _vincularGoogle(BuildContext context, WidgetRef ref) async {
-    try {
-      await ref.read(authControllerProvider.notifier).vincularGoogle();
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Completa la vinculación con tu cuenta institucional.',
-            ),
-          ),
-        );
-      }
-    } catch (error) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('No se pudo vincular Google: $error')),
-        );
-      }
-    }
   }
 }
 
