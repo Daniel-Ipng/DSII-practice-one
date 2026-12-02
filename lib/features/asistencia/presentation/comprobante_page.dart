@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/app_components.dart';
 import '../../charlas/presentation/charlas_providers.dart';
 import '../domain/asistencia.dart';
 import 'asistencia_providers.dart';
@@ -103,74 +104,93 @@ class _ComprobantePageState extends ConsumerState<ComprobantePage> {
 
     return Scaffold(
       backgroundColor: AppColors.fondo,
-      appBar: AppBar(
-        title: const Text('Cargar comprobante'),
-        backgroundColor: AppColors.azulOscuro,
-        foregroundColor: Colors.white,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          DropdownButtonFormField<String>(
-            initialValue: _charlaId,
-            isExpanded: true,
-            decoration: const InputDecoration(
-              labelText: 'Charla',
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(),
-            ),
-            items: [
-              for (final charla in charlas)
-                DropdownMenuItem(
-                  value: charla.id,
-                  child: Text(charla.titulo, overflow: TextOverflow.ellipsis),
+      appBar: AppBar(title: const Text('Cargar comprobante')),
+      body: SafeArea(
+        top: false,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 620),
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                const SectionHeader(
+                  title: 'Enviar un comprobante',
+                  subtitle:
+                      'Adjunta una imagen o un archivo PDF para revisión.',
                 ),
-            ],
-            onChanged: (value) => setState(() => _charlaId = value),
-          ),
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: _seleccionar,
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(56),
-            ),
-            icon: const Icon(Icons.attach_file),
-            label: Text(
-              _archivo == null ? 'Seleccionar imagen o PDF' : _archivo!.name,
-            ),
-          ),
-          if (_archivo != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              _tamano == null
-                  ? 'Tamaño no disponible'
-                  : '${(_tamano! / 1024).toStringAsFixed(_tamano! < 10240 ? 1 : 0)} KB',
-              style: const TextStyle(color: AppColors.gris),
-            ),
-          ],
-          const SizedBox(height: 24),
-          FilledButton.icon(
-            onPressed: _enviando ? null : _enviar,
-            icon: _enviando
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
+                const SizedBox(height: 16),
+                AppCard(
+                  child: DropdownButtonFormField<String>(
+                    initialValue: _charlaId,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Selecciona la charla',
                     ),
-                  )
-                : const Icon(Icons.cloud_upload),
-            label: Text(_enviando ? 'Enviando...' : 'Enviar comprobante'),
+                    items: [
+                      for (final charla in charlas)
+                        DropdownMenuItem(
+                          value: charla.id,
+                          child: Text(
+                            charla.titulo,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: (value) => setState(() => _charlaId = value),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: _seleccionar,
+                  icon: const Icon(Icons.attach_file),
+                  label: Text(
+                    _archivo == null
+                        ? 'Seleccionar imagen o PDF'
+                        : _archivo!.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (_archivo != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    _tamano == null
+                        ? 'Tamaño no disponible'
+                        : '${(_tamano! / 1024).toStringAsFixed(_tamano! < 10240 ? 1 : 0)} KB',
+                    style: const TextStyle(color: AppColors.textSecondary),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                AppCard(
+                  padding: const EdgeInsets.all(14),
+                  child: const Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.info_outline, color: AppColors.primary),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'El comprobante quedará pendiente hasta que un administrador lo valide.',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: AppButton(
+                    text: _enviando ? 'Enviando...' : 'Enviar comprobante',
+                    icon: Icons.cloud_upload_outlined,
+                    isLoading: _enviando,
+                    onPressed: _enviar,
+                  ),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 12),
-          const Text(
-            'El comprobante quedará pendiente hasta que un administrador lo valide.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.gris),
-          ),
-        ],
+        ),
       ),
     );
   }

@@ -49,11 +49,13 @@ class AdminStats {
   final int totalCharlas;
   final int totalEstudiantes;
   final int totalAsistencias;
+  final int pendientes;
   final int proximas;
   const AdminStats({
     required this.totalCharlas,
     required this.totalEstudiantes,
     required this.totalAsistencias,
+    required this.pendientes,
     required this.proximas,
   });
 }

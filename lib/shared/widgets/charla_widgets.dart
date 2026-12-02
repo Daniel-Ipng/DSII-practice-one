@@ -6,18 +6,18 @@ import '../../features/charlas/domain/charla.dart';
 (Color, IconData) estiloArea(String area) {
   switch (area.toLowerCase()) {
     case 'ia':
-      return (const Color(0xFF6C4DD6), Icons.psychology);
+      return (AppColors.azulMarca, Icons.psychology_outlined);
     case 'software':
-      return (const Color(0xFF1E88E5), Icons.code);
+      return (AppColors.azulMarca, Icons.code);
     case 'seguridad':
-      return (const Color(0xFF2E7D32), Icons.shield);
+      return (AppColors.azulMarca, Icons.shield_outlined);
     case 'datos':
-      return (const Color(0xFFEF6C00), Icons.bar_chart);
+      return (AppColors.azulMarca, Icons.bar_chart_outlined);
     case 'redes':
-      return (const Color(0xFF00897B), Icons.cloud);
+      return (AppColors.azulMarca, Icons.cloud_outlined);
     case 'gráfica':
     case 'grafica':
-      return (const Color(0xFFD81B60), Icons.view_in_ar);
+      return (AppColors.azulMarca, Icons.view_in_ar_outlined);
     default:
       return (AppColors.azulMarca, Icons.school);
   }
@@ -49,23 +49,34 @@ class EstadoBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (color, texto) = switch (estado) {
-      'validada' => (AppColors.verde, 'Validada'),
-      'rechazada' => (AppColors.rojo, 'Rechazada'),
-      _ => (AppColors.naranja, 'Pendiente'),
+    final (color, texto, icono) = switch (estado) {
+      'validada' => (AppColors.verde, 'Validada', Icons.check_circle_outline),
+      'rechazada' => (AppColors.rojo, 'Rechazada', Icons.cancel_outlined),
+      _ => (AppColors.naranja, 'Pendiente', Icons.schedule_outlined),
     };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        texto,
-        style: TextStyle(
-          color: color,
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
+    return Semantics(
+      label: 'Estado: $texto',
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: color.withValues(alpha: 0.24)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icono, size: 14, color: color),
+            const SizedBox(width: 5),
+            Text(
+              texto,
+              style: TextStyle(
+                color: color,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -97,7 +108,7 @@ class CharlaTile extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              AreaAvatar(area: charla.area),
+              AreaAvatar(area: charla.area, size: 40),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -109,23 +120,49 @@ class CharlaTile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontWeight: FontWeight.w700,
-                        fontSize: 15,
+                        fontSize: 14,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 5),
                     Row(
                       children: [
                         const Icon(
-                          Icons.event,
-                          size: 14,
-                          color: AppColors.gris,
+                          Icons.event_outlined,
+                          size: 15,
+                          color: AppColors.textSecondary,
                         ),
                         const SizedBox(width: 4),
-                        Text(
-                          '${charla.fechaCorta} • ${charla.hora}',
-                          style: const TextStyle(
-                            fontSize: 12.5,
-                            color: AppColors.gris,
+                        Expanded(
+                          child: Text(
+                            '${charla.fechaCorta} • ${charla.hora}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.person_outline,
+                          size: 15,
+                          color: AppColors.textSecondary,
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            charla.ponente,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                         ),
                       ],
@@ -161,26 +198,47 @@ class StatCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(18),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: Row(
         children: [
-          Icon(icono, color: color, size: 30),
-          const SizedBox(height: 6),
-          Text(
-            etiqueta,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, color: AppColors.gris),
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: Icon(icono, color: color, size: 21),
           ),
-          const SizedBox(height: 2),
-          Text(
-            valor,
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-              color: AppColors.azulOscuro,
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  etiqueta,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  valor,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

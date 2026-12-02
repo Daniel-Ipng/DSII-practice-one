@@ -28,6 +28,7 @@ class _AdminShellState extends State<AdminShell> {
         ],
       ),
       bottomNavigationBar: NavigationBar(
+        backgroundColor: Colors.white,
         selectedIndex: _i,
         onDestinationSelected: (i) => setState(() => _i = i),
         destinations: const [
@@ -42,7 +43,8 @@ class _AdminShellState extends State<AdminShell> {
             label: 'Charlas',
           ),
           NavigationDestination(
-            icon: Icon(Icons.qr_code_2),
+            icon: Icon(Icons.qr_code_2_outlined),
+            selectedIcon: Icon(Icons.qr_code_2),
             label: 'Generar QR',
           ),
           NavigationDestination(

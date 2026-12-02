@@ -18,6 +18,7 @@ class ListaAsistentesPage extends ConsumerStatefulWidget {
 class _ListaAsistentesPageState extends ConsumerState<ListaAsistentesPage> {
   String? _id;
   String _q = '';
+  String _estado = 'todos';
 
   Future<void> _cambiar(String asistenciaId, String estado) async {
     try {
@@ -80,18 +81,53 @@ class _ListaAsistentesPageState extends ConsumerState<ListaAsistentesPage> {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: TextField(
-                    onChanged: (v) => setState(() => _q = v.toLowerCase()),
-                    decoration: InputDecoration(
-                      hintText: 'Buscar estudiante...',
-                      prefixIcon: const Icon(Icons.search),
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final search = TextField(
+                        onChanged: (v) =>
+                            setState(() => _q = v.trim().toLowerCase()),
+                        decoration: const InputDecoration(
+                          hintText: 'Buscar estudiante',
+                          prefixIcon: Icon(Icons.search),
+                        ),
+                      );
+                      final filter = DropdownButtonFormField<String>(
+                        initialValue: _estado,
+                        decoration: const InputDecoration(labelText: 'Estado'),
+                        items: const [
+                          DropdownMenuItem(
+                            value: 'todos',
+                            child: Text('Todos'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'pendiente',
+                            child: Text('Pendientes'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'validada',
+                            child: Text('Validadas'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'rechazada',
+                            child: Text('Rechazadas'),
+                          ),
+                        ],
+                        onChanged: (value) =>
+                            setState(() => _estado = value ?? 'todos'),
+                      );
+                      if (constraints.maxWidth >= 560) {
+                        return Row(
+                          children: [
+                            Expanded(flex: 2, child: search),
+                            const SizedBox(width: 12),
+                            Expanded(child: filter),
+                          ],
+                        );
+                      }
+                      return Column(
+                        children: [search, const SizedBox(height: 8), filter],
+                      );
+                    },
                   ),
                 ),
                 Expanded(
@@ -110,93 +146,175 @@ class _ListaAsistentesPageState extends ConsumerState<ListaAsistentesPage> {
                         data: (lista) {
                           final f = lista
                               .where(
-                                (a) => '${a.nombre} ${a.codigo}'
-                                    .toLowerCase()
-                                    .contains(_q),
+                                (a) =>
+                                    '${a.nombre} ${a.codigo}'
+                                        .toLowerCase()
+                                        .contains(_q) &&
+                                    (_estado == 'todos' || a.estado == _estado),
                               )
                               .toList();
                           if (f.isEmpty) {
                             return const Center(
-                              child: Text('Sin asistentes todavía'),
+                              child: Text(
+                                'No hay asistentes para estos filtros',
+                              ),
                             );
                           }
-                          return ListView.builder(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            itemCount: f.length,
-                            itemBuilder: (_, i) {
-                              final a = f[i];
-                              return Card(
-                                elevation: 0,
-                                color: Colors.white,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: ListTile(
-                                  leading: const CircleAvatar(
-                                    child: Icon(Icons.person),
+                          return LayoutBuilder(
+                            builder: (context, constraints) {
+                              final side = constraints.maxWidth >= 600
+                                  ? 32.0
+                                  : 16.0;
+                              return Center(
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 1000,
                                   ),
-                                  title: Text(
-                                    a.nombre ?? 'Estudiante',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w700,
+                                  child: ListView.builder(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: side,
+                                      vertical: 8,
                                     ),
-                                  ),
-                                  subtitle: Text(
-                                    'Código: ${a.codigo ?? '-'} • ${a.metodo == 'qr' ? 'QR' : 'Comprobante'}',
-                                  ),
-                                  trailing: a.estado == 'pendiente'
-                                      ? Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            if (a.comprobanteUrl != null)
-                                              IconButton(
-                                                tooltip: 'Ver comprobante',
-                                                icon: const Icon(
-                                                  Icons.visibility,
-                                                  color: AppColors.azulMarca,
+                                    itemCount: f.length,
+                                    itemBuilder: (_, i) {
+                                      final a = f[i];
+                                      return Card(
+                                        margin: const EdgeInsets.only(
+                                          bottom: 8,
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(14),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  const CircleAvatar(
+                                                    radius: 19,
+                                                    child: Icon(
+                                                      Icons.person_outline,
+                                                      size: 20,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 10),
+                                                  Expanded(
+                                                    child: Text(
+                                                      a.nombre ?? 'Estudiante',
+                                                      maxLines: 2,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: const TextStyle(
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 8),
+                                                  EstadoBadge(a.estado),
+                                                ],
+                                              ),
+                                              const SizedBox(height: 8),
+                                              Text(
+                                                'Código: ${a.codigo ?? '-'}',
+                                                style: const TextStyle(
+                                                  color:
+                                                      AppColors.textSecondary,
                                                 ),
-                                                onPressed: () async {
-                                                  final uri = Uri.parse(
-                                                    a.comprobanteUrl!,
-                                                  );
-                                                  if (!await launchUrl(
-                                                    uri,
-                                                    mode: LaunchMode
-                                                        .externalApplication,
-                                                  )) {
-                                                    if (context.mounted) {
-                                                      ScaffoldMessenger.of(
-                                                        context,
-                                                      ).showSnackBar(
-                                                        const SnackBar(
-                                                          content: Text(
-                                                            'No se pudo abrir el comprobante',
+                                              ),
+                                              Text(
+                                                'Método: ${a.metodo == 'qr' ? 'Código QR' : 'Comprobante'}',
+                                                style: const TextStyle(
+                                                  color:
+                                                      AppColors.textSecondary,
+                                                ),
+                                              ),
+                                              if (a.comprobanteUrl != null ||
+                                                  a.estado == 'pendiente')
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                        top: 8,
+                                                      ),
+                                                  child: Wrap(
+                                                    spacing: 8,
+                                                    runSpacing: 4,
+                                                    children: [
+                                                      if (a.comprobanteUrl !=
+                                                          null)
+                                                        OutlinedButton.icon(
+                                                          onPressed: () async {
+                                                            final uri = Uri.parse(
+                                                              a.comprobanteUrl!,
+                                                            );
+                                                            if (!await launchUrl(
+                                                              uri,
+                                                              mode: LaunchMode
+                                                                  .externalApplication,
+                                                            )) {
+                                                              if (context
+                                                                  .mounted) {
+                                                                ScaffoldMessenger.of(
+                                                                  context,
+                                                                ).showSnackBar(
+                                                                  const SnackBar(
+                                                                    content:
+                                                                        Text(
+                                                                          'No se pudo abrir el comprobante',
+                                                                        ),
+                                                                  ),
+                                                                );
+                                                              }
+                                                            }
+                                                          },
+                                                          icon: const Icon(
+                                                            Icons
+                                                                .visibility_outlined,
+                                                          ),
+                                                          label: const Text(
+                                                            'Ver comprobante',
                                                           ),
                                                         ),
-                                                      );
-                                                    }
-                                                  }
-                                                },
-                                              ),
-                                            IconButton(
-                                              icon: const Icon(
-                                                Icons.check_circle,
-                                                color: AppColors.verde,
-                                              ),
-                                              onPressed: () =>
-                                                  _cambiar(a.id, 'validada'),
-                                            ),
-                                            IconButton(
-                                              icon: const Icon(
-                                                Icons.cancel,
-                                                color: AppColors.rojo,
-                                              ),
-                                              onPressed: () =>
-                                                  _cambiar(a.id, 'rechazada'),
-                                            ),
-                                          ],
-                                        )
-                                      : EstadoBadge(a.estado),
+                                                      if (a.estado ==
+                                                          'pendiente') ...[
+                                                        FilledButton.tonalIcon(
+                                                          onPressed: () =>
+                                                              _cambiar(
+                                                                a.id,
+                                                                'validada',
+                                                              ),
+                                                          icon: const Icon(
+                                                            Icons
+                                                                .check_circle_outline,
+                                                          ),
+                                                          label: const Text(
+                                                            'Validar',
+                                                          ),
+                                                        ),
+                                                        OutlinedButton.icon(
+                                                          onPressed: () =>
+                                                              _cambiar(
+                                                                a.id,
+                                                                'rechazada',
+                                                              ),
+                                                          icon: const Icon(
+                                                            Icons
+                                                                .cancel_outlined,
+                                                          ),
+                                                          label: const Text(
+                                                            'Rechazar',
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ],
+                                                  ),
+                                                ),
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
                                 ),
                               );
                             },

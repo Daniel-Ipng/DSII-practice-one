@@ -218,7 +218,7 @@ class AsistenciaRepository {
         .from('perfiles')
         .select('id')
         .eq('rol', 'estudiante');
-    final asist = await _db.from('asistencias').select('id');
+    final asist = await _db.from('asistencias').select('estado');
     final n = DateTime.now();
     final hoy = DateTime(n.year, n.month, n.day);
     final proximas = charlas
@@ -228,6 +228,7 @@ class AsistenciaRepository {
       totalCharlas: charlas.length,
       totalEstudiantes: estudiantes.length,
       totalAsistencias: asist.length,
+      pendientes: asist.where((m) => m['estado'] == 'pendiente').length,
       proximas: proximas,
     );
   }

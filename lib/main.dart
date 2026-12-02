@@ -7,6 +7,7 @@ import 'features/shell/estudiante_shell.dart';
 import 'features/auth/presentation/auth_providers.dart';
 import 'features/auth/presentation/login_page.dart';
 import 'features/asistencia/presentation/asistencia_providers.dart';
+import 'core/theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,10 +26,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'AsisteUNSAAC',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: const Color(0xFF0B3A82),
-      ),
+      theme: AppTheme.lightTheme,
       home: const AuthGate(),
     );
   }

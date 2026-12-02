@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../asistencia/presentation/escanear_qr_page.dart';
-import '../asistencia/presentation/comprobante_page.dart';
 import '../asistencia/presentation/historial_page.dart';
 import '../charlas/presentation/catalogo_page.dart';
 import 'estudiante_inicio_page.dart';
@@ -24,13 +23,13 @@ class _EstudianteShellState extends State<EstudianteShell> {
         children: [
           EstudianteInicioPage(onIrA: (i) => setState(() => _i = i)),
           const CatalogoPage(),
-          // La cámara solo se enciende en su pestaña
+          // La cámara solo se enciende en su pestaña.
           _i == 2 ? const EscanearQrPage() : const SizedBox.shrink(),
-          const ComprobantePage(),
           const HistorialPage(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
+        backgroundColor: Colors.white,
         selectedIndex: _i,
         onDestinationSelected: (i) => setState(() => _i = i),
         destinations: const [
@@ -45,14 +44,15 @@ class _EstudianteShellState extends State<EstudianteShell> {
             label: 'Charlas',
           ),
           NavigationDestination(
-            icon: Icon(Icons.qr_code_scanner),
+            icon: Icon(Icons.qr_code_scanner_outlined),
+            selectedIcon: Icon(Icons.qr_code_scanner),
             label: 'Escanear',
           ),
           NavigationDestination(
-            icon: Icon(Icons.attach_file),
-            label: 'Comprobante',
+            icon: Icon(Icons.history_outlined),
+            selectedIcon: Icon(Icons.history),
+            label: 'Historial',
           ),
-          NavigationDestination(icon: Icon(Icons.history), label: 'Historial'),
         ],
       ),
     );

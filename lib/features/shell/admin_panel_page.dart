@@ -14,6 +14,7 @@ class AdminPanelPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final stats = ref.watch(adminStatsProvider).value;
+    final perfil = ref.watch(authControllerProvider).value;
     final charlas = ref.watch(charlasProvider).value ?? [];
     final n = DateTime.now();
     final hoy = DateTime(n.year, n.month, n.day);
@@ -48,61 +49,107 @@ class AdminPanelPage extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 1.25,
-              children: [
-                StatCard(
-                  icono: Icons.event,
-                  color: AppColors.azulMarca,
-                  etiqueta: 'Total Charlas',
-                  valor: '${stats?.totalCharlas ?? '-'}',
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1000),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Hola, ${perfil?.nombres ?? 'administrador'}',
+                      style: Theme.of(context).textTheme.headlineSmall
+                          ?.copyWith(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Resumen de actividad de AsisteUNSAAC.',
+                      style: TextStyle(color: AppColors.textSecondary),
+                    ),
+                    const SizedBox(height: 16),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final columns = constraints.maxWidth < 390
+                            ? 1
+                            : constraints.maxWidth < 760
+                            ? 2
+                            : 3;
+                        return GridView.count(
+                          crossAxisCount: columns,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          mainAxisSpacing: 10,
+                          crossAxisSpacing: 10,
+                          childAspectRatio: columns == 1
+                              ? 3.4
+                              : columns == 2
+                              ? 1.9
+                              : 2.4,
+                          children: [
+                            StatCard(
+                              icono: Icons.event,
+                              color: AppColors.azulMarca,
+                              etiqueta: 'Total Charlas',
+                              valor: '${stats?.totalCharlas ?? '-'}',
+                            ),
+                            StatCard(
+                              icono: Icons.groups,
+                              color: AppColors.verde,
+                              etiqueta: 'Total Estudiantes',
+                              valor: '${stats?.totalEstudiantes ?? '-'}',
+                            ),
+                            StatCard(
+                              icono: Icons.fact_check,
+                              color: AppColors.secondary,
+                              etiqueta: 'Asistencias Registradas',
+                              valor: '${stats?.totalAsistencias ?? '-'}',
+                            ),
+                            StatCard(
+                              icono: Icons.pending_actions_outlined,
+                              color: AppColors.warning,
+                              etiqueta: 'Pendientes de revisión',
+                              valor: '${stats?.pendientes ?? '-'}',
+                            ),
+                            StatCard(
+                              icono: Icons.upcoming,
+                              color: AppColors.naranja,
+                              etiqueta: 'Próximas Charlas',
+                              valor: '${stats?.proximas ?? '-'}',
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      children: [
+                        const Text(
+                          'Próximas charlas',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const Spacer(),
+                        TextButton(
+                          onPressed: () => onIrA(1),
+                          child: const Text('Ver todas'),
+                        ),
+                      ],
+                    ),
+                    if (proximas.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Text('No hay charlas programadas'),
+                      ),
+                    for (final c in proximas)
+                      CharlaTile(charla: c, onTap: () => onIrA(1)),
+                  ],
                 ),
-                StatCard(
-                  icono: Icons.groups,
-                  color: AppColors.verde,
-                  etiqueta: 'Total Estudiantes',
-                  valor: '${stats?.totalEstudiantes ?? '-'}',
-                ),
-                StatCard(
-                  icono: Icons.fact_check,
-                  color: const Color(0xFF6C4DD6),
-                  etiqueta: 'Asistencias Registradas',
-                  valor: '${stats?.totalAsistencias ?? '-'}',
-                ),
-                StatCard(
-                  icono: Icons.upcoming,
-                  color: AppColors.naranja,
-                  etiqueta: 'Próximas Charlas',
-                  valor: '${stats?.proximas ?? '-'}',
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                const Text(
-                  'Próximas charlas',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-                ),
-                const Spacer(),
-                TextButton(
-                  onPressed: () => onIrA(1),
-                  child: const Text('Ver todas'),
-                ),
-              ],
-            ),
-            if (proximas.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(16),
-                child: Text('No hay charlas programadas'),
               ),
-            for (final c in proximas)
-              CharlaTile(charla: c, onTap: () => onIrA(1)),
+            ),
           ],
         ),
       ),
