@@ -4,8 +4,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/app_components.dart';
+import '../../../core/widgets/page_widgets.dart';
 import '../../../shared/widgets/charla_widgets.dart';
+import '../../charlas/domain/charla.dart';
 import '../../charlas/presentation/charlas_providers.dart';
+import '../domain/asistencia.dart';
 import 'asistencia_providers.dart';
 
 class ListaAsistentesPage extends ConsumerStatefulWidget {
@@ -20,6 +24,13 @@ class _ListaAsistentesPageState extends ConsumerState<ListaAsistentesPage> {
   String? _id;
   String _q = '';
   String _estado = 'todos';
+
+  static const _filtros = [
+    ('todos', 'Todos'),
+    ('pendiente', 'Pendientes'),
+    ('validada', 'Validadas'),
+    ('rechazada', 'Rechazadas'),
+  ];
 
   Future<void> _cambiar(String asistenciaId, String estado) async {
     try {
@@ -37,325 +48,268 @@ class _ListaAsistentesPageState extends ConsumerState<ListaAsistentesPage> {
     }
   }
 
-  String _rutaComprobante(String referencia) {
-    final uri = Uri.tryParse(referencia);
-    if (uri == null || !uri.hasScheme) return referencia;
-    final indice = uri.pathSegments.indexOf('comprobantes');
-    if (indice < 0 || indice + 1 >= uri.pathSegments.length) {
-      throw const FormatException(
-        'La referencia del comprobante no es válida.',
-      );
-    }
-    return uri.pathSegments.skip(indice + 1).join('/');
-  }
-
   @override
   Widget build(BuildContext context) {
     final charlas = ref.watch(charlasProvider).value ?? [];
     if (_id == null && charlas.isNotEmpty) _id = charlas.first.id;
 
     return Scaffold(
-      backgroundColor: AppColors.fondo,
-      appBar: AppBar(
-        backgroundColor: AppColors.fondo,
-        title: const Text(
-          'Asistentes',
-          style: TextStyle(
-            fontWeight: FontWeight.w800,
-            color: AppColors.azulOscuro,
-          ),
+      body: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            const PageHeader(
+              title: 'Asistentes',
+              subtitle: 'Revisa y valida las asistencias',
+            ),
+            Expanded(
+              child: charlas.isEmpty
+                  ? const EmptyState(
+                      icon: Icons.groups_outlined,
+                      titulo: 'Aún no hay charlas',
+                      mensaje: 'Cuando existan charlas, verás aquí a sus asistentes.',
+                    )
+                  : _contenido(charlas),
+            ),
+          ],
         ),
       ),
-      body: charlas.isEmpty
-          ? const Center(child: Text('Aún no hay charlas'))
-          : Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: DropdownButtonFormField<String>(
-                    initialValue: _id,
-                    isExpanded: true,
-                    decoration: const InputDecoration(
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(),
-                    ),
-                    items: [
-                      for (final c in charlas)
-                        DropdownMenuItem(
-                          value: c.id,
-                          child: Text(
-                            c.titulo,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                    ],
-                    onChanged: (v) => setState(() => _id = v),
-                  ),
+    );
+  }
+
+  Widget _contenido(List<Charla> charlas) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 900),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: DropdownButtonFormField<String>(
+                initialValue: _id,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: 'Charla',
+                  prefixIcon: Icon(Icons.event_outlined),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final search = TextField(
-                        onChanged: (v) =>
-                            setState(() => _q = v.trim().toLowerCase()),
-                        decoration: const InputDecoration(
-                          hintText: 'Buscar estudiante',
-                          prefixIcon: Icon(Icons.search),
-                        ),
-                      );
-                      final filter = DropdownButtonFormField<String>(
-                        initialValue: _estado,
-                        decoration: const InputDecoration(labelText: 'Estado'),
-                        items: const [
-                          DropdownMenuItem(
-                            value: 'todos',
-                            child: Text('Todos'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'pendiente',
-                            child: Text('Pendientes'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'validada',
-                            child: Text('Validadas'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'rechazada',
-                            child: Text('Rechazadas'),
-                          ),
-                        ],
-                        onChanged: (value) =>
-                            setState(() => _estado = value ?? 'todos'),
-                      );
-                      if (constraints.maxWidth >= 560) {
-                        return Row(
-                          children: [
-                            Expanded(flex: 2, child: search),
-                            const SizedBox(width: 12),
-                            Expanded(child: filter),
-                          ],
+                items: [
+                  for (final c in charlas)
+                    DropdownMenuItem(
+                      value: c.id,
+                      child: Text(c.titulo, overflow: TextOverflow.ellipsis),
+                    ),
+                ],
+                onChanged: (v) => setState(() => _id = v),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SearchField(
+                hint: 'Buscar por nombre o código',
+                onChanged: (v) => setState(() => _q = v.trim().toLowerCase()),
+              ),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 40,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
+                  for (final f in _filtros)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: PillChip(
+                        label: f.$2,
+                        selected: _estado == f.$1,
+                        onTap: () => setState(() => _estado = f.$1),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: ref
+                  .watch(asistentesProvider(_id!))
+                  .when<Widget>(
+                    loading: () =>
+                        const Center(child: CircularProgressIndicator()),
+                    error: (e, _) => Center(
+                      child: TextButton(
+                        onPressed: () =>
+                            ref.invalidate(asistentesProvider(_id!)),
+                        child: const Text('Error al cargar. Reintentar'),
+                      ),
+                    ),
+                    data: (lista) {
+                      final f = lista
+                          .where(
+                            (a) =>
+                                '${a.nombre} ${a.codigo}'
+                                    .toLowerCase()
+                                    .contains(_q) &&
+                                (_estado == 'todos' || a.estado == _estado),
+                          )
+                          .toList();
+                      if (f.isEmpty) {
+                        return const EmptyState(
+                          icon: Icons.person_search_outlined,
+                          titulo: 'Sin asistentes',
+                          mensaje: 'No hay registros para estos filtros.',
                         );
                       }
-                      return Column(
-                        children: [search, const SizedBox(height: 8), filter],
+                      return ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+                        itemCount: f.length,
+                        itemBuilder: (_, i) => _AsistenteCard(
+                          asistencia: f[i],
+                          onCambiar: (estado) => _cambiar(f[i].id, estado),
+                        ),
                       );
                     },
                   ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String _iniciales(String? nombre) {
+  final partes = (nombre ?? '').trim().split(RegExp(r'\s+'));
+  if (partes.isEmpty || partes.first.isEmpty) return '?';
+  final primera = partes.first[0];
+  final segunda = partes.length > 1 ? partes[1][0] : '';
+  return (primera + segunda).toUpperCase();
+}
+
+Future<void> _abrirComprobante(BuildContext context, String referencia) async {
+  try {
+    final uri = Uri.tryParse(referencia);
+    String path = referencia;
+    if (uri != null && uri.hasScheme) {
+      final indice = uri.pathSegments.indexOf('comprobantes');
+      if (indice < 0 || indice + 1 >= uri.pathSegments.length) {
+        throw const FormatException(
+          'La referencia del comprobante no es válida.',
+        );
+      }
+      path = uri.pathSegments.skip(indice + 1).join('/');
+    }
+    final signedUrl = await Supabase.instance.client.storage
+        .from('comprobantes')
+        .createSignedUrl(path, 300);
+    final opened = await launchUrl(
+      Uri.parse(signedUrl),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened) throw Exception('El sistema no pudo abrir el archivo.');
+  } catch (error) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('No se pudo abrir el comprobante: $error')),
+      );
+    }
+  }
+}
+
+class _AsistenteCard extends StatelessWidget {
+  const _AsistenteCard({required this.asistencia, required this.onCambiar});
+
+  final Asistencia asistencia;
+  final void Function(String estado) onCambiar;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = asistencia;
+    final pendiente = a.estado == 'pendiente';
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: kSombraSuave,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 20,
+                backgroundColor: AppColors.softBlue,
+                child: Text(
+                  _iniciales(a.nombre),
+                  style: const TextStyle(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                  ),
                 ),
-                Expanded(
-                  child: ref
-                      .watch(asistentesProvider(_id!))
-                      .when(
-                        loading: () =>
-                            const Center(child: CircularProgressIndicator()),
-                        error: (e, _) => Center(
-                          child: TextButton(
-                            onPressed: () =>
-                                ref.invalidate(asistentesProvider(_id!)),
-                            child: const Text('Error. Reintentar'),
-                          ),
-                        ),
-                        data: (lista) {
-                          final f = lista
-                              .where(
-                                (a) =>
-                                    '${a.nombre} ${a.codigo}'
-                                        .toLowerCase()
-                                        .contains(_q) &&
-                                    (_estado == 'todos' || a.estado == _estado),
-                              )
-                              .toList();
-                          if (f.isEmpty) {
-                            return const Center(
-                              child: Text(
-                                'No hay asistentes para estos filtros',
-                              ),
-                            );
-                          }
-                          return LayoutBuilder(
-                            builder: (context, constraints) {
-                              final side = constraints.maxWidth >= 600
-                                  ? 32.0
-                                  : 16.0;
-                              return Center(
-                                child: ConstrainedBox(
-                                  constraints: const BoxConstraints(
-                                    maxWidth: 1000,
-                                  ),
-                                  child: ListView.builder(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: side,
-                                      vertical: 8,
-                                    ),
-                                    itemCount: f.length,
-                                    itemBuilder: (_, i) {
-                                      final a = f[i];
-                                      return Card(
-                                        margin: const EdgeInsets.only(
-                                          bottom: 8,
-                                        ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(14),
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Row(
-                                                children: [
-                                                  const CircleAvatar(
-                                                    radius: 19,
-                                                    child: Icon(
-                                                      Icons.person_outline,
-                                                      size: 20,
-                                                    ),
-                                                  ),
-                                                  const SizedBox(width: 10),
-                                                  Expanded(
-                                                    child: Text(
-                                                      a.nombre ?? 'Estudiante',
-                                                      maxLines: 2,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      style: const TextStyle(
-                                                        fontWeight:
-                                                            FontWeight.w700,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  const SizedBox(width: 8),
-                                                  EstadoBadge(a.estado),
-                                                ],
-                                              ),
-                                              const SizedBox(height: 8),
-                                              Text(
-                                                'Código: ${a.codigo ?? '-'}',
-                                                style: const TextStyle(
-                                                  color:
-                                                      AppColors.textSecondary,
-                                                ),
-                                              ),
-                                              Text(
-                                                'Método: ${a.metodo == 'qr' ? 'Código QR' : 'Comprobante'}',
-                                                style: const TextStyle(
-                                                  color:
-                                                      AppColors.textSecondary,
-                                                ),
-                                              ),
-                                              if (a.comprobanteUrl != null ||
-                                                  a.estado == 'pendiente')
-                                                Padding(
-                                                  padding:
-                                                      const EdgeInsets.only(
-                                                        top: 8,
-                                                      ),
-                                                  child: Wrap(
-                                                    spacing: 8,
-                                                    runSpacing: 4,
-                                                    children: [
-                                                      if (a.comprobanteUrl !=
-                                                          null)
-                                                        OutlinedButton.icon(
-                                                          onPressed: () async {
-                                                            try {
-                                                              final path =
-                                                                  _rutaComprobante(
-                                                                    a.comprobanteUrl!,
-                                                                  );
-                                                              final url =
-                                                                  await Supabase
-                                                                      .instance
-                                                                      .client
-                                                                      .storage
-                                                                      .from(
-                                                                        'comprobantes',
-                                                                      )
-                                                                      .createSignedUrl(
-                                                                        path,
-                                                                        300,
-                                                                      );
-                                                              if (!await launchUrl(
-                                                                Uri.parse(url),
-                                                                mode: LaunchMode
-                                                                    .externalApplication,
-                                                              )) {
-                                                                throw Exception(
-                                                                  'El sistema no pudo abrir el archivo.',
-                                                                );
-                                                              }
-                                                            } catch (error) {
-                                                              if (context
-                                                                  .mounted) {
-                                                                ScaffoldMessenger.of(
-                                                                  context,
-                                                                ).showSnackBar(
-                                                                  SnackBar(
-                                                                    content: Text(
-                                                                      'No se pudo abrir el comprobante: $error',
-                                                                    ),
-                                                                  ),
-                                                                );
-                                                              }
-                                                            }
-                                                          },
-                                                          icon: const Icon(
-                                                            Icons
-                                                                .visibility_outlined,
-                                                          ),
-                                                          label: const Text(
-                                                            'Ver comprobante',
-                                                          ),
-                                                        ),
-                                                      if (a.estado ==
-                                                          'pendiente') ...[
-                                                        FilledButton.tonalIcon(
-                                                          onPressed: () =>
-                                                              _cambiar(
-                                                                a.id,
-                                                                'validada',
-                                                              ),
-                                                          icon: const Icon(
-                                                            Icons
-                                                                .check_circle_outline,
-                                                          ),
-                                                          label: const Text(
-                                                            'Validar',
-                                                          ),
-                                                        ),
-                                                        OutlinedButton.icon(
-                                                          onPressed: () =>
-                                                              _cambiar(
-                                                                a.id,
-                                                                'rechazada',
-                                                              ),
-                                                          icon: const Icon(
-                                                            Icons
-                                                                .cancel_outlined,
-                                                          ),
-                                                          label: const Text(
-                                                            'Rechazar',
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ],
-                                                  ),
-                                                ),
-                                            ],
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ),
-                              );
-                            },
-                          );
-                        },
-                      ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      a.nombre ?? 'Estudiante',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Código ${a.codigo ?? '-'}',
+                      style: AppTextStyles.secondary,
+                    ),
+                  ],
                 ),
+              ),
+              const SizedBox(width: 8),
+              EstadoBadge(a.estado),
+            ],
+          ),
+          const SizedBox(height: 12),
+          InfoPill(
+            icon: a.metodo == 'qr'
+                ? Icons.qr_code_2_rounded
+                : Icons.attach_file_rounded,
+            texto: a.metodo == 'qr' ? 'Código QR' : 'Comprobante',
+          ),
+          if (a.comprobanteUrl != null || pendiente) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                if (a.comprobanteUrl != null)
+                  TextButton.icon(
+                    onPressed: () =>
+                        _abrirComprobante(context, a.comprobanteUrl!),
+                    icon: const Icon(Icons.visibility_outlined, size: 18),
+                    label: const Text('Ver comprobante'),
+                  ),
+                if (pendiente) ...[
+                  FilledButton.tonalIcon(
+                    onPressed: () => onCambiar('validada'),
+                    icon: const Icon(Icons.check_circle_outline, size: 18),
+                    label: const Text('Validar'),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => onCambiar('rechazada'),
+                    icon: const Icon(Icons.cancel_outlined, size: 18),
+                    label: const Text('Rechazar'),
+                  ),
+                ],
               ],
             ),
+          ],
+        ],
+      ),
     );
   }
 }
