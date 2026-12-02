@@ -258,7 +258,7 @@ Si dos IDs comparten codigo, conserva la cuenta con perfil e historial de asiste
 
 El registro nuevo y el acceso con Google requieren el formato exacto `123456@unsaac.edu.pe`. El registro de estudiantes solo esta disponible con Google; las cuentas existentes pueden seguir iniciando sesion con codigo y contrasena. En Supabase, desactiva **Confirm email** en **Authentication > Providers > Email** porque los estudiantes no reciben mensajes en la direccion institucional usada en este proyecto de practica. Al desactivarlo, Supabase confirma las direcciones al registrarse.
 
-1. En Google Cloud Console, crea un OAuth Client ID de tipo **Web application** y agrega `https://tfcljcnexlqasunqf.supabase.co/auth/v1/callback` como URI de redireccion autorizada.
+1. En Google Cloud Console, crea un OAuth Client ID de tipo **Web application** y agrega `https://syltfcljcnexlqasunqf.supabase.co/auth/v1/callback` como URI de redireccion autorizada.
 2. En Supabase, habilita Google en **Authentication > Providers > Google** e ingresa el Client ID y Client Secret web.
 3. Agrega `asisteunsaac://login-callback` en **Authentication > URL Configuration > Additional Redirect URLs**.
 4. Ejecuta `supabase/migrations/20261202_google_email_guard.sql` despues de la migracion de seguridad existente y luego `supabase/migrations/20261202_codigo_como_identidad.sql` para convertir las cuentas antiguas y conservar el mismo perfil.

@@ -15,8 +15,8 @@ import 'core/widgets/app_components.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Supabase.initialize(
-    url: 'https://syltfcljcnexlqasunqf.supabase.co',
-    publishableKey: 'sb_publishable_oul__N4_wrz9MdUEdRg-Vg_JZ6gekva',
+    url: 'https://ouppskpuqkepkozdyetu.supabase.co',
+    publishableKey: 'sb_publishable_BJnm0xHNxUjxanfZENRLtQ_IS6rl3za',
   );
   runApp(const ProviderScope(child: MyApp()));
 }
