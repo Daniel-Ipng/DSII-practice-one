@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -34,6 +35,18 @@ class _ListaAsistentesPageState extends ConsumerState<ListaAsistentesPage> {
             .showSnackBar(SnackBar(content: Text('Error: $e')));
       }
     }
+  }
+
+  String _rutaComprobante(String referencia) {
+    final uri = Uri.tryParse(referencia);
+    if (uri == null || !uri.hasScheme) return referencia;
+    final indice = uri.pathSegments.indexOf('comprobantes');
+    if (indice < 0 || indice + 1 >= uri.pathSegments.length) {
+      throw const FormatException(
+        'La referencia del comprobante no es válida.',
+      );
+    }
+    return uri.pathSegments.skip(indice + 1).join('/');
   }
 
   @override
@@ -245,24 +258,42 @@ class _ListaAsistentesPageState extends ConsumerState<ListaAsistentesPage> {
                                                           null)
                                                         OutlinedButton.icon(
                                                           onPressed: () async {
-                                                            final uri = Uri.parse(
-                                                              a.comprobanteUrl!,
-                                                            );
-                                                            if (!await launchUrl(
-                                                              uri,
-                                                              mode: LaunchMode
-                                                                  .externalApplication,
-                                                            )) {
+                                                            try {
+                                                              final path =
+                                                                  _rutaComprobante(
+                                                                    a.comprobanteUrl!,
+                                                                  );
+                                                              final url =
+                                                                  await Supabase
+                                                                      .instance
+                                                                      .client
+                                                                      .storage
+                                                                      .from(
+                                                                        'comprobantes',
+                                                                      )
+                                                                      .createSignedUrl(
+                                                                        path,
+                                                                        300,
+                                                                      );
+                                                              if (!await launchUrl(
+                                                                Uri.parse(url),
+                                                                mode: LaunchMode
+                                                                    .externalApplication,
+                                                              )) {
+                                                                throw Exception(
+                                                                  'El sistema no pudo abrir el archivo.',
+                                                                );
+                                                              }
+                                                            } catch (error) {
                                                               if (context
                                                                   .mounted) {
                                                                 ScaffoldMessenger.of(
                                                                   context,
                                                                 ).showSnackBar(
-                                                                  const SnackBar(
-                                                                    content:
-                                                                        Text(
-                                                                          'No se pudo abrir el comprobante',
-                                                                        ),
+                                                                  SnackBar(
+                                                                    content: Text(
+                                                                      'No se pudo abrir el comprobante: $error',
+                                                                    ),
                                                                   ),
                                                                 );
                                                               }

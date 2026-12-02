@@ -82,6 +82,7 @@ class _ComprobantePageState extends ConsumerState<ComprobantePage> {
         );
       }
     } on AsistenciaException catch (e) {
+      ref.invalidate(misAsistenciasProvider);
       if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(e.mensaje)));

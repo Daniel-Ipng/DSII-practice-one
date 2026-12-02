@@ -56,6 +56,7 @@ class _EscanearQrPageState extends ConsumerState<EscanearQrPage> {
       _ok = true;
       _mensaje = 'Asistencia registrada: ${charla.titulo}';
     } on AsistenciaException catch (e) {
+      ref.invalidate(misAsistenciasProvider);
       _ok = e.mensaje.startsWith('Sin conexión:');
       _mensaje = e.mensaje;
     } catch (_) {

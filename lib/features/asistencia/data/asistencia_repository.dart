@@ -15,6 +15,7 @@ class AsistenciaRepository {
 
   Future<List<Asistencia>> misAsistencias() async {
     final uid = _db.auth.currentUser!.id;
+    late List<Asistencia> asistencias;
     try {
       final data = await _db
           .from('asistencias')
@@ -28,16 +29,46 @@ class AsistenciaRepository {
           jsonEncode(m),
         );
       }
-      return data.map<Asistencia>((m) => Asistencia.fromMap(m)).toList();
+      asistencias = data.map<Asistencia>((m) => Asistencia.fromMap(m)).toList();
     } catch (_) {
       final cache = await LocalDatabase.instance.asistenciasCache();
-      return cache
+      asistencias = cache
           .map(
             (json) =>
                 Asistencia.fromMap(jsonDecode(json) as Map<String, dynamic>),
           )
+          .where((asistencia) => asistencia.estudianteId == uid)
           .toList();
     }
+
+    final queued = await LocalDatabase.instance.colaDeEstudiante(uid);
+    if (queued.isEmpty) return asistencias;
+
+    final charlasCache = await LocalDatabase.instance.charlasCache();
+    for (final item in queued) {
+      final charlaId = item['charla_id'] as String;
+      // A queued item can remain briefly after the server accepted it.
+      if (asistencias.any((a) => a.charlaId == charlaId)) continue;
+      final charlaJson = charlasCache[charlaId];
+
+      asistencias.add(
+        Asistencia(
+          id: 'local_${item['id']}',
+          charlaId: charlaId,
+          estudianteId: uid,
+          metodo: item['tipo'] as String,
+          estado: 'pendiente',
+          registradaEn: DateTime.parse(item['registrada_en'] as String)
+              .toLocal(),
+          charla: charlaJson == null
+              ? null
+              : Charla.fromMap(jsonDecode(charlaJson) as Map<String, dynamic>),
+        ),
+      );
+    }
+
+    asistencias.sort((a, b) => b.registradaEn.compareTo(a.registradaEn));
+    return asistencias;
   }
 
   Future<List<Asistencia>> porCharla(String charlaId) async {
@@ -120,6 +151,7 @@ class AsistenciaRepository {
         'archivo_bytes': null,
         'archivo_nombre': null,
         'archivo_mime': null,
+        'qr_token': token,
         'intentos': 0,
       });
       throw const AsistenciaException(
@@ -128,13 +160,14 @@ class AsistenciaRepository {
     }
 
     try {
-      await _db.from('asistencias').insert({
-        'charla_id': charla.id,
-        'estudiante_id': _db.auth.currentUser!.id,
-        'metodo': 'qr',
-        'estado': 'validada',
-        'registrada_en': DateTime.now().toUtc().toIso8601String(),
-      });
+      await _db.rpc(
+        'registrar_asistencia_qr',
+        params: {
+          'p_charla_id': charla.id,
+          'p_qr_token': token,
+          'p_registrada_en': DateTime.now().toUtc().toIso8601String(),
+        },
+      );
     } on PostgrestException catch (e) {
       if (e.code == '23505') {
         throw const AsistenciaException(
@@ -200,18 +233,21 @@ class AsistenciaRepository {
           Uint8List.fromList(bytes),
           fileOptions: FileOptions(contentType: mimeType, upsert: false),
         );
-    final url = _db.storage.from('comprobantes').getPublicUrl(path);
     try {
       await _db.from('asistencias').insert({
         'charla_id': charlaId,
         'estudiante_id': uid,
         'metodo': 'comprobante',
         'estado': 'pendiente',
-        'comprobante_url': url,
+        // Store the object path so the bucket can remain private.
+        'comprobante_url': path,
         'registrada_en': DateTime.now().toUtc().toIso8601String(),
       });
     } on PostgrestException catch (e) {
       if (e.code == '23505') {
+        try {
+          await _db.storage.from('comprobantes').remove([path]);
+        } catch (_) {}
         throw const AsistenciaException(
           'Ya registraste tu asistencia en esta charla',
         );

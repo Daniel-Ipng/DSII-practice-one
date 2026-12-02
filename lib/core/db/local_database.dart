@@ -12,7 +12,7 @@ class LocalDatabase {
     final dir = await getApplicationDocumentsDirectory();
     _db = await openDatabase(
       p.join(dir.path, 'asiste_unsaac.db'),
-      version: 1,
+      version: 2,
       onCreate: (db, _) async {
         await db.execute('''
           CREATE TABLE charlas_cache (
@@ -36,9 +36,15 @@ class LocalDatabase {
             archivo_bytes BLOB,
             archivo_nombre TEXT,
             archivo_mime TEXT,
+            qr_token TEXT,
             intentos INTEGER NOT NULL DEFAULT 0
           )
         ''');
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute('ALTER TABLE sync_queue ADD COLUMN qr_token TEXT');
+        }
       },
     );
     return _db!;
@@ -89,6 +95,18 @@ class LocalDatabase {
   Future<List<Map<String, Object?>>> cola() async {
     final db = await database;
     return db.query('sync_queue', orderBy: 'registrada_en ASC');
+  }
+
+  Future<List<Map<String, Object?>>> colaDeEstudiante(
+    String estudianteId,
+  ) async {
+    final db = await database;
+    return db.query(
+      'sync_queue',
+      where: 'estudiante_id = ?',
+      whereArgs: [estudianteId],
+      orderBy: 'registrada_en ASC',
+    );
   }
 
   Future<void> eliminarCola(String id) async {

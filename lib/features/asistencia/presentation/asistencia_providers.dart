@@ -10,7 +10,14 @@ final asistenciaRepositoryProvider = Provider<AsistenciaRepository>(
 );
 
 final syncServiceProvider = Provider<SyncService>((ref) {
-  final sync = SyncService(Supabase.instance.client);
+  final sync = SyncService(
+    Supabase.instance.client,
+    onSynced: () {
+      ref.invalidate(misAsistenciasProvider);
+      ref.invalidate(actividadRecienteProvider);
+      ref.invalidate(adminStatsProvider);
+    },
+  );
   sync.iniciar();
   ref.onDispose(sync.detener);
   return sync;

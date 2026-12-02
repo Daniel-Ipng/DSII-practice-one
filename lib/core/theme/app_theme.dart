@@ -20,9 +20,11 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.background,
+      fontFamily: 'Inter',
       textTheme: ThemeData.light().textTheme.apply(
         bodyColor: AppColors.textPrimary,
         displayColor: AppColors.textPrimary,
+        fontFamily: 'Inter',
       ),
       visualDensity: VisualDensity.standard,
       appBarTheme: const AppBarTheme(

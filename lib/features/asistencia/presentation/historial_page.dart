@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:printing/printing.dart';
 
 import '../../../core/widgets/app_components.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../shared/widgets/charla_widgets.dart';
+import '../../auth/domain/perfil.dart';
+import '../../auth/presentation/auth_providers.dart';
+import '../data/certificate_service.dart';
+import '../domain/asistencia.dart';
 import 'comprobante_page.dart';
 import 'asistencia_providers.dart';
 
@@ -13,6 +18,7 @@ class HistorialPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final asist = ref.watch(misAsistenciasProvider);
+    final perfil = ref.watch(authControllerProvider).value;
 
     return Scaffold(
       backgroundColor: AppColors.fondo,
@@ -47,6 +53,12 @@ class HistorialPage extends ConsumerWidget {
           final horas = lista
               .where((a) => a.estado == 'validada')
               .fold<double>(0, (s, a) => s + (a.charla?.horas ?? 0));
+          final charlasValidadas = lista
+              .where((a) => a.estado == 'validada')
+              .length;
+          final guardadasOffline = lista
+              .where((a) => a.id.startsWith('local_'))
+              .length;
           return RefreshIndicator(
             onRefresh: () async => ref.invalidate(misAsistenciasProvider),
             child: Center(
@@ -78,9 +90,30 @@ class HistorialPage extends ConsumerWidget {
                                   color: AppColors.azulOscuro,
                                 ),
                           ),
+                          Text('$charlasValidadas charlas validadas'),
                         ],
                       ),
                     ),
+                    if (guardadasOffline > 0) ...[
+                      const SizedBox(height: 10),
+                      AppCard(
+                        padding: const EdgeInsets.all(12),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.cloud_off_outlined,
+                              color: AppColors.warning,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                '$guardadasOffline asistencias guardadas en este dispositivo y pendientes de sincronización.',
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: 12),
                     if (lista.isEmpty)
                       const Padding(
@@ -113,7 +146,31 @@ class HistorialPage extends ConsumerWidget {
                             overflow: TextOverflow.ellipsis,
                           ),
                           isThreeLine: true,
-                          trailing: EstadoBadge(a.estado),
+                          trailing: SizedBox(
+                            width: 104,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                EstadoBadge(a.estado),
+                                if (a.estado == 'validada')
+                                  IconButton(
+                                    tooltip: 'Descargar certificado',
+                                    visualDensity: VisualDensity.compact,
+                                    onPressed: perfil == null
+                                        ? null
+                                        : () => _descargarCertificado(
+                                            context,
+                                            perfil,
+                                            a,
+                                          ),
+                                    icon: const Icon(
+                                      Icons.workspace_premium_outlined,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 4,
@@ -128,6 +185,35 @@ class HistorialPage extends ConsumerWidget {
         },
       ),
     );
+  }
+
+  Future<void> _descargarCertificado(
+    BuildContext context,
+    Perfil perfil,
+    Asistencia asistencia,
+  ) async {
+    try {
+      final bytes = await CertificateService.generar(
+        estudiante: perfil,
+        asistencia: asistencia,
+      );
+      final charla = asistencia.charla!;
+      final nombreSeguro = charla.titulo
+          .trim()
+          .replaceAll(RegExp(r'[^a-zA-Z0-9]+'), '_')
+          .replaceAll(RegExp(r'^_|_$'), '');
+      await Printing.sharePdf(
+        bytes: bytes,
+        filename:
+            'certificado_${nombreSeguro.isEmpty ? 'charla' : nombreSeguro}.pdf',
+      );
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('No se pudo generar el certificado: $error')),
+        );
+      }
+    }
   }
 
   String _fechaHora(DateTime fecha) {
