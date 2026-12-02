@@ -118,12 +118,10 @@ class _CharlaFormPageState extends ConsumerState<CharlaFormPage> {
                     AppCard(
                       child: Column(
                         children: [
-                          TextFormField(
+                          AppTextField(
+                            label: 'Título',
                             controller: _titulo,
                             textCapitalization: TextCapitalization.sentences,
-                            decoration: const InputDecoration(
-                              labelText: 'Título',
-                            ),
                             validator: (value) =>
                                 value == null || value.trim().isEmpty
                                 ? 'Ingresa el título de la charla.'
@@ -149,12 +147,10 @@ class _CharlaFormPageState extends ConsumerState<CharlaFormPage> {
                     const SectionHeader(title: 'Ponente'),
                     const SizedBox(height: 10),
                     AppCard(
-                      child: TextFormField(
+                      child: AppTextField(
+                        label: 'Nombre del ponente',
                         controller: _ponente,
                         textCapitalization: TextCapitalization.words,
-                        decoration: const InputDecoration(
-                          labelText: 'Nombre del ponente',
-                        ),
                         validator: (value) =>
                             value == null || value.trim().isEmpty
                             ? 'Ingresa el nombre del ponente.'
@@ -213,21 +209,17 @@ class _CharlaFormPageState extends ConsumerState<CharlaFormPage> {
                     AppCard(
                       child: Column(
                         children: [
-                          TextFormField(
+                          AppTextField(
+                            label: 'Lugar (opcional)',
                             controller: _lugar,
                             textCapitalization: TextCapitalization.sentences,
-                            decoration: const InputDecoration(
-                              labelText: 'Lugar (opcional)',
-                            ),
                           ),
                           const SizedBox(height: 12),
-                          TextFormField(
+                          AppTextField(
+                            label: 'Horas que acredita',
                             controller: _horas,
                             keyboardType: const TextInputType.numberWithOptions(
                               decimal: true,
-                            ),
-                            decoration: const InputDecoration(
-                              labelText: 'Horas que acredita',
                             ),
                             validator: (value) {
                               final horas = double.tryParse(

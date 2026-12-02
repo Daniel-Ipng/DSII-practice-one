@@ -86,68 +86,60 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                     AppCard(
                       child: Column(
                         children: [
-                          TextFormField(
+                          AppTextField(
+                            label: 'Código universitario',
                             controller: _codigo,
                             keyboardType: TextInputType.number,
                             textInputAction: TextInputAction.next,
-                            decoration: const InputDecoration(
-                              labelText: 'Código universitario',
-                              prefixIcon: Icon(Icons.badge_outlined),
-                            ),
+                            prefixIcon: const Icon(Icons.badge_outlined),
                             validator: (value) =>
                                 value == null || value.trim().isEmpty
                                 ? 'Ingresa tu código universitario.'
                                 : null,
                           ),
                           const SizedBox(height: 12),
-                          TextFormField(
+                          AppTextField(
+                            label: 'Nombres',
                             controller: _nombres,
                             textCapitalization: TextCapitalization.words,
                             textInputAction: TextInputAction.next,
-                            decoration: const InputDecoration(
-                              labelText: 'Nombres',
-                              prefixIcon: Icon(Icons.person_outline),
-                            ),
+                            prefixIcon: const Icon(Icons.person_outline),
                             validator: (value) =>
                                 value == null || value.trim().isEmpty
                                 ? 'Ingresa tus nombres.'
                                 : null,
                           ),
                           const SizedBox(height: 12),
-                          TextFormField(
+                          AppTextField(
+                            label: 'Apellidos',
                             controller: _apellidos,
                             textCapitalization: TextCapitalization.words,
                             textInputAction: TextInputAction.next,
-                            decoration: const InputDecoration(
-                              labelText: 'Apellidos',
-                              prefixIcon: Icon(Icons.people_outline),
-                            ),
+                            prefixIcon: const Icon(Icons.people_outline),
                             validator: (value) =>
                                 value == null || value.trim().isEmpty
                                 ? 'Ingresa tus apellidos.'
                                 : null,
                           ),
                           const SizedBox(height: 12),
-                          TextFormField(
+                          AppTextField(
+                            label: 'Contraseña',
                             controller: _password,
                             obscureText: _oculto,
                             textInputAction: TextInputAction.done,
                             onFieldSubmitted: (_) => _registrar(),
-                            decoration: InputDecoration(
-                              labelText: 'Contraseña',
-                              helperText: 'Mínimo 6 caracteres',
-                              prefixIcon: const Icon(Icons.lock_outline),
-                              suffixIcon: IconButton(
-                                tooltip: _oculto
-                                    ? 'Mostrar contraseña'
-                                    : 'Ocultar contraseña',
-                                onPressed: () =>
-                                    setState(() => _oculto = !_oculto),
-                                icon: Icon(
-                                  _oculto
-                                      ? Icons.visibility_outlined
-                                      : Icons.visibility_off_outlined,
-                                ),
+                            helperText: 'Mínimo 6 caracteres',
+                            prefixIcon: const Icon(Icons.lock_outline),
+                            suffixIcon: IconButton(
+                              tooltip: _oculto
+                                  ? 'Mostrar contraseña'
+                                  : 'Ocultar contraseña',
+                              onPressed: () =>
+                                  setState(() => _oculto = !_oculto),
+                              icon: Icon(
+                                _oculto
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
                               ),
                             ),
                             validator: (value) => (value?.length ?? 0) < 6

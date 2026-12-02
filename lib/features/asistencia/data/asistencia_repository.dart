@@ -49,6 +49,15 @@ class AsistenciaRepository {
     return data.map<Asistencia>((m) => Asistencia.fromMap(m)).toList();
   }
 
+  Future<List<Asistencia>> actividadReciente({int limite = 5}) async {
+    final data = await _db
+        .from('asistencias')
+        .select('*, charlas(*)')
+        .order('registrada_en', ascending: false)
+        .limit(limite);
+    return data.map<Asistencia>((m) => Asistencia.fromMap(m)).toList();
+  }
+
   Future<void> cambiarEstado(String id, String estado) async {
     await _db.from('asistencias').update({'estado': estado}).eq('id', id);
   }

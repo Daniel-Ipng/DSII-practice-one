@@ -229,6 +229,9 @@ class _AdminCharlasPageState extends ConsumerState<AdminCharlasPage> {
                                             Text(
                                               '${c.area} • ${c.fechaCorta} • ${c.hora}',
                                             ),
+                                            if (c.lugar != null &&
+                                                c.lugar!.isNotEmpty)
+                                              Text('Lugar: ${c.lugar}'),
                                             Text(
                                               c.ponente,
                                               style: const TextStyle(

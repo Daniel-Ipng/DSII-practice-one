@@ -93,9 +93,25 @@ class _GenerarQrPageState extends ConsumerState<GenerarQrPage> {
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${charla.area} • ${charla.ponente}',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
                               Text(
                                 '${charla.fechaCorta} • ${charla.hora}',
                                 style: const TextStyle(color: AppColors.gris),
+                              ),
+                              Text(
+                                '${charla.horas} h'
+                                '${charla.lugar == null || charla.lugar!.isEmpty ? '' : ' • ${charla.lugar}'}',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: AppColors.textSecondary,
+                                ),
                               ),
                               const SizedBox(height: 16),
                               if (charla.qrActivo &&
@@ -147,10 +163,15 @@ class _GenerarQrPageState extends ConsumerState<GenerarQrPage> {
                                   ),
                                 ),
                               ] else
-                                const Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 40),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 40,
+                                  ),
                                   child: Text(
-                                    'El QR está desactivado',
+                                    charla.qrActivo
+                                        ? 'El QR está activo, pero no tiene un token disponible.'
+                                        : 'El QR está desactivado',
+                                    textAlign: TextAlign.center,
                                     style: TextStyle(color: AppColors.gris),
                                   ),
                                 ),

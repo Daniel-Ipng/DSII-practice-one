@@ -27,6 +27,7 @@ class _ListaAsistentesPageState extends ConsumerState<ListaAsistentesPage> {
           .cambiarEstado(asistenciaId, estado);
       ref.invalidate(asistentesProvider(_id!));
       ref.invalidate(adminStatsProvider);
+      ref.invalidate(actividadRecienteProvider);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)

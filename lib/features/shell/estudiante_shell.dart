@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/widgets/app_components.dart';
 import '../asistencia/presentation/escanear_qr_page.dart';
 import '../asistencia/presentation/historial_page.dart';
 import '../charlas/presentation/catalogo_page.dart';
@@ -28,8 +29,7 @@ class _EstudianteShellState extends State<EstudianteShell> {
           const HistorialPage(),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: Colors.white,
+      bottomNavigationBar: AppBottomNavigation(
         selectedIndex: _i,
         onDestinationSelected: (i) => setState(() => _i = i),
         destinations: const [

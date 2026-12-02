@@ -24,6 +24,8 @@ class EstudianteInicioPage extends ConsumerWidget {
       (s, a) => s + (a.charla?.horas ?? 0),
     );
     final pendientes = asist.where((a) => a.estado == 'pendiente').length;
+    final ultimasAsistencias = [...asist]
+      ..sort((a, b) => b.registradaEn.compareTo(a.registradaEn));
 
     final n = DateTime.now();
     final hoy = DateTime(n.year, n.month, n.day);
@@ -104,17 +106,12 @@ class EstudianteInicioPage extends ConsumerWidget {
                     children: [
                       Text(
                         'Hola, ${perfil?.nombres ?? 'estudiante'}',
-                        style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
-                            ),
+                        style: AppTextStyles.pageTitle,
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Este es tu resumen de participación.',
-                        style: Theme.of(context).textTheme.bodyMedium
-                            ?.copyWith(color: AppColors.textSecondary),
+                        style: AppTextStyles.secondary,
                       ),
                       const SizedBox(height: 16),
                       AppCard(
@@ -199,6 +196,19 @@ class EstudianteInicioPage extends ConsumerWidget {
                         ),
                       for (final c in proximas)
                         CharlaTile(charla: c, onTap: () => onIrA(1)),
+                      const SizedBox(height: 12),
+                      const SectionHeader(title: 'Últimas asistencias'),
+                      const SizedBox(height: 8),
+                      if (ultimasAsistencias.isEmpty)
+                        const AppCard(
+                          child: Text('Aún no registras asistencias.'),
+                        ),
+                      for (final asistencia in ultimasAsistencias.take(3))
+                        if (asistencia.charla != null)
+                          CharlaTile(
+                            charla: asistencia.charla!,
+                            trailing: EstadoBadge(asistencia.estado),
+                          ),
                       const SizedBox(height: 8),
                       Align(
                         alignment: Alignment.centerLeft,

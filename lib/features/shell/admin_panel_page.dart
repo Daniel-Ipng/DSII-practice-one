@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/widgets/app_components.dart';
 import '../../shared/widgets/charla_widgets.dart';
 import '../asistencia/presentation/asistencia_providers.dart';
 import '../auth/presentation/auth_providers.dart';
@@ -16,6 +17,7 @@ class AdminPanelPage extends ConsumerWidget {
     final stats = ref.watch(adminStatsProvider).value;
     final perfil = ref.watch(authControllerProvider).value;
     final charlas = ref.watch(charlasProvider).value ?? [];
+    final actividad = ref.watch(actividadRecienteProvider);
     final n = DateTime.now();
     final hoy = DateTime(n.year, n.month, n.day);
     final proximas = charlas
@@ -36,6 +38,39 @@ class AdminPanelPage extends ConsumerWidget {
         ),
         actions: [
           IconButton(
+            tooltip: 'Mi perfil',
+            icon: const Icon(Icons.account_circle_outlined),
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (dialogContext) => AlertDialog(
+                title: const Text('Mi perfil'),
+                content: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${perfil?.nombres ?? ''} ${perfil?.apellidos ?? ''}'
+                          .trim(),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Rol: ${perfil?.rol ?? 'administrador'}',
+                      style: const TextStyle(color: AppColors.textSecondary),
+                    ),
+                  ],
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(dialogContext),
+                    child: const Text('Cerrar'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Cerrar sesión',
             icon: const Icon(Icons.logout),
             onPressed: () => ref.read(authControllerProvider.notifier).logout(),
           ),
@@ -44,6 +79,7 @@ class AdminPanelPage extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(adminStatsProvider);
+          ref.invalidate(actividadRecienteProvider);
           await ref.read(charlasProvider.notifier).recargar();
         },
         child: ListView(
@@ -57,16 +93,12 @@ class AdminPanelPage extends ConsumerWidget {
                   children: [
                     Text(
                       'Hola, ${perfil?.nombres ?? 'administrador'}',
-                      style: Theme.of(context).textTheme.headlineSmall
-                          ?.copyWith(
-                            color: AppColors.textPrimary,
-                            fontWeight: FontWeight.w700,
-                          ),
+                      style: AppTextStyles.pageTitle,
                     ),
                     const SizedBox(height: 4),
                     const Text(
                       'Resumen de actividad de AsisteUNSAAC.',
-                      style: TextStyle(color: AppColors.textSecondary),
+                      style: AppTextStyles.secondary,
                     ),
                     const SizedBox(height: 16),
                     LayoutBuilder(
@@ -146,6 +178,85 @@ class AdminPanelPage extends ConsumerWidget {
                       ),
                     for (final c in proximas)
                       CharlaTile(charla: c, onTap: () => onIrA(1)),
+                    const SizedBox(height: 12),
+                    SectionHeader(
+                      title: 'Actividad reciente',
+                      trailing: TextButton(
+                        onPressed: () => onIrA(3),
+                        child: const Text('Ver asistentes'),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    actividad.when(
+                      loading: () => const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Center(child: CircularProgressIndicator()),
+                      ),
+                      error: (error, _) => TextButton.icon(
+                        onPressed: () =>
+                            ref.invalidate(actividadRecienteProvider),
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('No se pudo cargar la actividad'),
+                      ),
+                      data: (registros) => registros.isEmpty
+                          ? const AppCard(
+                              child: Text('Aún no hay asistencias registradas'),
+                            )
+                          : Column(
+                              children: [
+                                for (final registro in registros)
+                                  Card(
+                                    margin: const EdgeInsets.only(bottom: 8),
+                                    child: ListTile(
+                                      leading: Icon(
+                                        registro.metodo == 'qr'
+                                            ? Icons.qr_code_2
+                                            : Icons.attach_file,
+                                        color: AppColors.secondary,
+                                      ),
+                                      title: Text(
+                                        registro.charla?.titulo ??
+                                            'Asistencia registrada',
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTextStyles.body.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      subtitle: Text(
+                                        '${registro.metodo == 'qr' ? 'Código QR' : 'Comprobante'} • '
+                                        '${_fechaHora(registro.registradaEn)}',
+                                      ),
+                                      trailing: EstadoBadge(registro.estado),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                    ),
+                    const SizedBox(height: 16),
+                    const SectionHeader(title: 'Accesos rápidos'),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () => onIrA(1),
+                          icon: const Icon(Icons.event_outlined),
+                          label: const Text('Charlas'),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () => onIrA(2),
+                          icon: const Icon(Icons.qr_code_2_outlined),
+                          label: const Text('Generar QR'),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () => onIrA(3),
+                          icon: const Icon(Icons.groups_outlined),
+                          label: const Text('Asistentes'),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -154,5 +265,13 @@ class AdminPanelPage extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  String _fechaHora(DateTime fecha) {
+    final dia = fecha.day.toString().padLeft(2, '0');
+    final mes = fecha.month.toString().padLeft(2, '0');
+    final hora = fecha.hour.toString().padLeft(2, '0');
+    final minuto = fecha.minute.toString().padLeft(2, '0');
+    return '$dia/$mes/${fecha.year} $hora:$minuto';
   }
 }

@@ -98,35 +98,31 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                   ?.copyWith(fontWeight: FontWeight.w700),
                             ),
                             const SizedBox(height: 16),
-                            TextField(
+                            AppTextField(
+                              label: 'Código universitario',
                               controller: _usuario,
                               textInputAction: TextInputAction.next,
                               keyboardType: TextInputType.text,
-                              decoration: const InputDecoration(
-                                labelText: 'Código universitario',
-                                prefixIcon: Icon(Icons.badge_outlined),
-                              ),
+                              prefixIcon: const Icon(Icons.badge_outlined),
                             ),
                             const SizedBox(height: 12),
-                            TextField(
+                            AppTextField(
+                              label: 'Contraseña',
                               controller: _password,
                               obscureText: _oculto,
                               textInputAction: TextInputAction.done,
-                              onSubmitted: (_) => _entrar(),
-                              decoration: InputDecoration(
-                                labelText: 'Contraseña',
-                                prefixIcon: const Icon(Icons.lock_outline),
-                                suffixIcon: IconButton(
-                                  tooltip: _oculto
-                                      ? 'Mostrar contraseña'
-                                      : 'Ocultar contraseña',
-                                  onPressed: () =>
-                                      setState(() => _oculto = !_oculto),
-                                  icon: Icon(
-                                    _oculto
-                                        ? Icons.visibility_outlined
-                                        : Icons.visibility_off_outlined,
-                                  ),
+                              onFieldSubmitted: (_) => _entrar(),
+                              prefixIcon: const Icon(Icons.lock_outline),
+                              suffixIcon: IconButton(
+                                tooltip: _oculto
+                                    ? 'Mostrar contraseña'
+                                    : 'Ocultar contraseña',
+                                onPressed: () =>
+                                    setState(() => _oculto = !_oculto),
+                                icon: Icon(
+                                  _oculto
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
                                 ),
                               ),
                             ),
@@ -142,15 +138,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      OutlinedButton.icon(
+                      AppSecondaryButton(
+                        text: 'Crear cuenta de estudiante',
+                        icon: Icons.person_add_alt_outlined,
                         onPressed: () => Navigator.push(
                           context,
                           MaterialPageRoute<void>(
                             builder: (_) => const RegisterPage(),
                           ),
                         ),
-                        icon: const Icon(Icons.person_add_alt_outlined),
-                        label: const Text('Crear cuenta de estudiante'),
                       ),
                       const SizedBox(height: 16),
                       Text(

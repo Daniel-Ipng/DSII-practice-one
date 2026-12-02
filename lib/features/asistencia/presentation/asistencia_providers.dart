@@ -27,6 +27,12 @@ final asistentesProvider = FutureProvider.autoDispose
       return ref.read(asistenciaRepositoryProvider).porCharla(charlaId);
     });
 
+final actividadRecienteProvider = FutureProvider.autoDispose<List<Asistencia>>((
+  ref,
+) {
+  return ref.read(asistenciaRepositoryProvider).actividadReciente();
+});
+
 final adminStatsProvider = FutureProvider.autoDispose<AdminStats>((ref) {
   return ref.read(asistenciaRepositoryProvider).stats();
 });

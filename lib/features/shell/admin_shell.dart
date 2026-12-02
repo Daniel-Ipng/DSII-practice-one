@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/widgets/app_components.dart';
 import '../asistencia/presentation/generar_qr_page.dart';
 import '../asistencia/presentation/lista_asistentes_page.dart';
 import '../charlas/presentation/admin_charlas_page.dart';
@@ -27,8 +28,7 @@ class _AdminShellState extends State<AdminShell> {
           const ListaAsistentesPage(),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: Colors.white,
+      bottomNavigationBar: AppBottomNavigation(
         selectedIndex: _i,
         onDestinationSelected: (i) => setState(() => _i = i),
         destinations: const [
