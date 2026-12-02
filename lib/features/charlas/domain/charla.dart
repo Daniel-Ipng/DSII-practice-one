@@ -23,6 +23,7 @@ class Charla {
   final String? lugar;
   final double horas;
   final String? qrToken;
+  final String? qrTokenPrevio;
   final bool qrActivo;
 
   const Charla({
@@ -35,6 +36,7 @@ class Charla {
     this.lugar,
     this.horas = 1,
     this.qrToken,
+    this.qrTokenPrevio,
     this.qrActivo = false,
   });
 
@@ -50,6 +52,7 @@ class Charla {
       lugar: m['lugar'] as String?,
       horas: (m['horas'] as num?)?.toDouble() ?? 1,
       qrToken: m['qr_token'] as String?,
+      qrTokenPrevio: m['qr_token_previo'] as String?,
       qrActivo: m['qr_activo'] as bool? ?? false,
     );
   }

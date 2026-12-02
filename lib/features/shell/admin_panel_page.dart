@@ -74,7 +74,7 @@ class AdminPanelPage extends ConsumerWidget {
                         tooltip: 'Mi perfil',
                         color: Colors.white,
                         background: Colors.white.withValues(alpha: 0.16),
-                        onPressed: () => _mostrarPerfil(context, perfil),
+                        onPressed: () => _mostrarPerfil(context, ref, perfil),
                       ),
                       const SizedBox(width: 8),
                       CircleIconButton(
@@ -220,7 +220,7 @@ class AdminPanelPage extends ConsumerWidget {
     );
   }
 
-  void _mostrarPerfil(BuildContext context, Perfil? perfil) {
+  void _mostrarPerfil(BuildContext context, WidgetRef ref, Perfil? perfil) {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -241,6 +241,15 @@ class AdminPanelPage extends ConsumerWidget {
           ],
         ),
         actions: [
+          if (!ref.read(authControllerProvider.notifier).tieneGoogleVinculado)
+            TextButton.icon(
+              onPressed: () {
+                Navigator.pop(dialogContext);
+                _vincularGoogle(context, ref);
+              },
+              icon: const Icon(Icons.link_rounded),
+              label: const Text('Vincular Google institucional'),
+            ),
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Cerrar'),
@@ -248,6 +257,27 @@ class AdminPanelPage extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _vincularGoogle(BuildContext context, WidgetRef ref) async {
+    try {
+      await ref.read(authControllerProvider.notifier).vincularGoogle();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Completa la vinculación con tu cuenta institucional.',
+            ),
+          ),
+        );
+      }
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('No se pudo vincular Google: $error')),
+        );
+      }
+    }
   }
 }
 

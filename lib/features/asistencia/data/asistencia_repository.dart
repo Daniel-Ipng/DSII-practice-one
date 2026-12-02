@@ -74,10 +74,25 @@ class AsistenciaRepository {
   Future<List<Asistencia>> porCharla(String charlaId) async {
     final data = await _db
         .from('asistencias')
-        .select('*, perfiles(*)')
+        .select()
         .eq('charla_id', charlaId)
         .order('registrada_en', ascending: true);
-    return data.map<Asistencia>((m) => Asistencia.fromMap(m)).toList();
+    final ids = data.map((m) => m['estudiante_id'] as String).toSet().toList();
+    final List<Map<String, dynamic>> perfiles = ids.isEmpty
+        ? []
+        : await _db
+              .from('perfiles')
+              .select('id, codigo, nombres, apellidos')
+              .inFilter('id', ids);
+    final perfilesPorId = {for (final p in perfiles) p['id'] as String: p};
+    return data
+        .map<Asistencia>(
+          (m) => Asistencia.fromMap({
+            ...m,
+            'perfiles': perfilesPorId[m['estudiante_id']],
+          }),
+        )
+        .toList();
   }
 
   Future<List<Asistencia>> actividadReciente({int limite = 5}) async {
@@ -98,9 +113,18 @@ class AsistenciaRepository {
         .from('charlas')
         .update({
           'qr_activo': activo,
-          if (activo) 'qr_token': const Uuid().v4(),
+          'qr_token': activo ? const Uuid().v4() : null,
+          'qr_token_previo': null,
         })
         .eq('id', charlaId);
+  }
+
+  Future<String> rotarQr(String charlaId) async {
+    final nuevo = await _db.rpc(
+      'rotar_qr_charla',
+      params: {'p_charla_id': charlaId},
+    );
+    return nuevo as String;
   }
 
   static String contenidoQr(Charla c) =>
@@ -118,16 +142,19 @@ class AsistenciaRepository {
       throw const AsistenciaException('Este código QR no es de AsisteUNSAAC');
     }
 
+    final uid = _db.auth.currentUser?.id;
+    if (uid == null) {
+      throw const AsistenciaException(
+        'Inicia sesión para registrar asistencia.',
+      );
+    }
+    final hayConexion = await ConnectivityService.instance.hayConexion;
     Charla? charla;
-    try {
-      final m = await _db.from('charlas').select().eq('id', id).maybeSingle();
-      if (m != null) charla = Charla.fromMap(m);
-    } catch (_) {
-      final cache = await LocalDatabase.instance.charlasCache();
-      final json = cache[id];
-      if (json != null) {
-        charla = Charla.fromMap(jsonDecode(json) as Map<String, dynamic>);
-      }
+    if (hayConexion) {
+      try {
+        final m = await _db.from('charlas').select().eq('id', id).maybeSingle();
+        if (m != null) charla = Charla.fromMap(m);
+      } catch (_) {}
     }
     if (charla == null) {
       final cache = await LocalDatabase.instance.charlasCache();
@@ -136,17 +163,13 @@ class AsistenciaRepository {
         charla = Charla.fromMap(jsonDecode(json) as Map<String, dynamic>);
       }
     }
-    if (charla == null) throw const AsistenciaException('La charla no existe');
-    if (!charla.qrActivo || charla.qrToken != token) {
-      throw const AsistenciaException('Este QR ya no está activo');
-    }
 
-    if (!await ConnectivityService.instance.hayConexion) {
+    if (!hayConexion) {
       await LocalDatabase.instance.encolar({
         'id': const Uuid().v4(),
         'tipo': 'qr',
-        'charla_id': charla.id,
-        'estudiante_id': _db.auth.currentUser!.id,
+        'charla_id': id,
+        'estudiante_id': uid,
         'registrada_en': DateTime.now().toUtc().toIso8601String(),
         'archivo_bytes': null,
         'archivo_nombre': null,
@@ -159,11 +182,13 @@ class AsistenciaRepository {
       );
     }
 
+    if (charla == null) throw const AsistenciaException('La charla no existe');
+
     try {
       await _db.rpc(
         'registrar_asistencia_qr',
         params: {
-          'p_charla_id': charla.id,
+          'p_charla_id': id,
           'p_qr_token': token,
           'p_registrada_en': DateTime.now().toUtc().toIso8601String(),
         },
@@ -173,6 +198,9 @@ class AsistenciaRepository {
         throw const AsistenciaException(
           'Ya registraste tu asistencia en esta charla',
         );
+      }
+      if (e.code == '22023') {
+        throw const AsistenciaException('Este QR es inválido o está inactivo');
       }
       rethrow;
     }

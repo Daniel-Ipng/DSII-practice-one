@@ -19,6 +19,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _usuario = TextEditingController();
   final _password = TextEditingController();
   bool _cargando = false;
+  bool _googleCargando = false;
   bool _oculto = true;
 
   @override
@@ -44,6 +45,19 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       _mensaje('No se pudo iniciar sesión. Revisa tu conexión.');
     } finally {
       if (mounted) setState(() => _cargando = false);
+    }
+  }
+
+  Future<void> _iniciarSesionGoogle() async {
+    setState(() => _googleCargando = true);
+    try {
+      await ref.read(authControllerProvider.notifier).iniciarSesionGoogle();
+    } on AuthException catch (e) {
+      _mensaje(e.message);
+    } catch (_) {
+      _mensaje('No se pudo iniciar con Google. Inténtalo nuevamente.');
+    } finally {
+      if (mounted) setState(() => _googleCargando = false);
     }
   }
 
@@ -180,7 +194,56 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               icon: Icons.login,
                               isLoading: _cargando,
                               expanded: true,
-                              onPressed: _entrar,
+                              onPressed: _googleCargando ? null : _entrar,
+                            ),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 14),
+                              child: Row(
+                                children: [
+                                  Expanded(child: Divider()),
+                                  Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                    ),
+                                    child: Text(
+                                      'o continúa con',
+                                      style: AppTextStyles.secondary,
+                                    ),
+                                  ),
+                                  Expanded(child: Divider()),
+                                ],
+                              ),
+                            ),
+                            SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton.icon(
+                                onPressed: _cargando || _googleCargando
+                                    ? null
+                                    : _iniciarSesionGoogle,
+                                icon: _googleCargando
+                                    ? const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : const Text(
+                                        'G',
+                                        style: TextStyle(
+                                          fontSize: 19,
+                                          fontWeight: FontWeight.w800,
+                                          color: Color(0xFF4285F4),
+                                        ),
+                                      ),
+                                label: const Text('Continuar con Google'),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Usa tu correo institucional de 6 dígitos@unsaac.edu.pe',
+                              textAlign: TextAlign.center,
+                              style: AppTextStyles.secondary,
                             ),
                           ],
                         ),

@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -9,24 +11,81 @@ import '../../../core/widgets/app_components.dart';
 import '../../../core/widgets/page_widgets.dart';
 import '../../charlas/domain/charla.dart';
 import '../../charlas/presentation/charlas_providers.dart';
-import '../data/asistencia_repository.dart';
 import 'asistencia_providers.dart';
 
 class GenerarQrPage extends ConsumerStatefulWidget {
-  const GenerarQrPage({super.key});
+  const GenerarQrPage({super.key, this.isActive = true});
+
+  final bool isActive;
 
   @override
   ConsumerState<GenerarQrPage> createState() => _GenerarQrPageState();
 }
 
 class _GenerarQrPageState extends ConsumerState<GenerarQrPage> {
+  static const _intervaloRotacion = Duration(seconds: 30);
   String? _id;
   bool _trabajando = false;
+  bool _rotando = false;
+  final Map<String, String> _tokens = {};
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.isActive) _iniciarRotacion();
+  }
+
+  @override
+  void didUpdateWidget(covariant GenerarQrPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isActive == widget.isActive) return;
+    if (widget.isActive) {
+      _rotar();
+      _iniciarRotacion();
+    } else {
+      _timer?.cancel();
+      _timer = null;
+    }
+  }
+
+  void _iniciarRotacion() {
+    _timer?.cancel();
+    _timer = Timer.periodic(_intervaloRotacion, (_) => _rotar());
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Charla? _seleccionada() {
+    final lista = ref.read(charlasProvider).value ?? const <Charla>[];
+    return lista.where((c) => c.id == _id).firstOrNull;
+  }
+
+  Future<void> _rotar() async {
+    final charla = _seleccionada();
+    if (charla == null || !charla.qrActivo || _trabajando || _rotando) return;
+    _rotando = true;
+    try {
+      final nuevo = await ref
+          .read(asistenciaRepositoryProvider)
+          .rotarQr(charla.id);
+      if (mounted) setState(() => _tokens[charla.id] = nuevo);
+    } catch (_) {
+      // Mantén el token visible si la red falla; el servidor conserva gracia.
+    } finally {
+      _rotando = false;
+    }
+  }
 
   Future<void> _toggle(String id, bool activar) async {
     setState(() => _trabajando = true);
     try {
       await ref.read(asistenciaRepositoryProvider).setQr(id, activar);
+      _tokens.remove(id);
       await ref.read(charlasProvider.notifier).recargar();
     } catch (e) {
       if (mounted) {
@@ -84,7 +143,10 @@ class _GenerarQrPageState extends ConsumerState<GenerarQrPage> {
                                     ),
                                   ),
                               ],
-                              onChanged: (v) => setState(() => _id = v),
+                              onChanged: (v) {
+                                setState(() => _id = v);
+                                _rotar();
+                              },
                             ),
                             const SizedBox(height: 16),
                             if (charla != null) _tarjetaQr(charla),
@@ -100,8 +162,10 @@ class _GenerarQrPageState extends ConsumerState<GenerarQrPage> {
   }
 
   Widget _tarjetaQr(Charla charla) {
-    final activo = charla.qrActivo && charla.qrToken != null;
+    final token = _tokens[charla.id] ?? charla.qrToken;
+    final activo = charla.qrActivo && token != null;
     final colorEstado = activo ? AppColors.success : AppColors.textSecondary;
+    final contenido = jsonEncode({'c': charla.id, 't': token});
 
     return AppCard(
       padding: const EdgeInsets.all(20),
@@ -174,7 +238,8 @@ class _GenerarQrPageState extends ConsumerState<GenerarQrPage> {
                     builder: (context, constraints) {
                       final side = math.min(240.0, constraints.maxWidth);
                       return QrImageView(
-                        data: AsistenciaRepository.contenidoQr(charla),
+                        key: ValueKey(token),
+                        data: contenido,
                         size: side,
                         backgroundColor: Colors.white,
                       );
@@ -204,6 +269,13 @@ class _GenerarQrPageState extends ConsumerState<GenerarQrPage> {
                     ),
                   ),
           ),
+          if (activo) ...[
+            const SizedBox(height: 8),
+            const Text(
+              'Se renueva cada 30 segundos',
+              style: AppTextStyles.secondary,
+            ),
+          ],
           const SizedBox(height: 20),
           SizedBox(
             width: double.infinity,

@@ -24,7 +24,7 @@ class _AdminShellState extends State<AdminShell> {
         children: [
           AdminPanelPage(onIrA: (i) => setState(() => _i = i)),
           const AdminCharlasPage(),
-          const GenerarQrPage(),
+          GenerarQrPage(isActive: _i == 2),
           const ListaAsistentesPage(),
         ],
       ),

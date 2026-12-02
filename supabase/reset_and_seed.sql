@@ -8,6 +8,7 @@ begin;
 
 -- 1) Reiniciar únicamente las tablas públicas de la aplicación.
 drop table if exists public.asistencias cascade;
+drop table if exists public.qr_token_historial cascade;
 drop table if exists public.charlas cascade;
 drop table if exists public.perfiles cascade;
 
@@ -31,8 +32,18 @@ create table public.charlas (
   horas numeric not null default 1 check (horas > 0),
   qr_activo boolean not null default false,
   qr_token text,
+  qr_token_previo text,
   created_by uuid references auth.users(id) on delete set null
 );
+
+create table public.qr_token_historial (
+  charla_id uuid not null references public.charlas(id) on delete cascade,
+  token text not null,
+  creado_en timestamptz not null default now(),
+  primary key (charla_id, token)
+);
+alter table public.qr_token_historial enable row level security;
+revoke all on public.qr_token_historial from anon, authenticated;
 
 create table public.asistencias (
   id uuid primary key default gen_random_uuid(),
@@ -57,11 +68,17 @@ security definer
 set search_path = ''
 as $$
 begin
+  if new.raw_app_meta_data ->> 'provider' = 'google'
+     and coalesce(new.email, '') !~* '^[0-9]{6}@unsaac[.]edu[.]pe$' then
+    raise exception 'Usa un correo institucional de seis dígitos @unsaac.edu.pe'
+      using errcode = '42501';
+  end if;
+
   insert into public.perfiles (id, codigo, nombres, apellidos, rol)
   values (
     new.id,
     coalesce(new.raw_user_meta_data ->> 'codigo', split_part(new.email, '@', 1)),
-    coalesce(new.raw_user_meta_data ->> 'nombres', ''),
+    coalesce(new.raw_user_meta_data ->> 'nombres', new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name', ''),
     coalesce(new.raw_user_meta_data ->> 'apellidos', ''),
     'estudiante'
   )
@@ -106,6 +123,69 @@ $$;
 revoke all on function public.es_admin() from public;
 grant execute on function public.es_admin() to authenticated;
 
+create or replace function public.google_email_permitido()
+returns boolean
+language sql
+stable
+set search_path = ''
+as $$
+  select case
+    when (select auth.jwt() -> 'app_metadata' ->> 'provider') = 'google'
+      then coalesce((select auth.jwt() ->> 'email') ~* '^[0-9]{6}@unsaac[.]edu[.]pe$', false)
+    else true
+  end;
+$$;
+revoke all on function public.google_email_permitido() from public;
+grant execute on function public.google_email_permitido() to authenticated;
+
+create or replace function public.limpiar_historial_qr_al_cambiar_estado()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if old.qr_activo is distinct from new.qr_activo then
+    delete from public.qr_token_historial where charla_id = old.id;
+    new.qr_token_previo := null;
+  end if;
+  return new;
+end;
+$$;
+create trigger limpiar_historial_qr_al_cambiar_estado
+  before update of qr_activo on public.charlas
+  for each row execute procedure public.limpiar_historial_qr_al_cambiar_estado();
+
+create or replace function public.rotar_qr_charla(p_charla_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  token_anterior text;
+  token_nuevo text := gen_random_uuid()::text;
+begin
+  if not (select public.es_admin()) then
+    raise exception 'Solo administradores pueden renovar el QR' using errcode = '42501';
+  end if;
+  select qr_token into token_anterior
+  from public.charlas where id = p_charla_id and qr_activo for update;
+  if not found or token_anterior is null then
+    raise exception 'El QR no está activo' using errcode = '22023';
+  end if;
+  insert into public.qr_token_historial (charla_id, token)
+  values (p_charla_id, token_anterior)
+  on conflict (charla_id, token) do nothing;
+  update public.charlas
+  set qr_token_previo = token_anterior, qr_token = token_nuevo
+  where id = p_charla_id;
+  return token_nuevo;
+end;
+$$;
+revoke all on function public.rotar_qr_charla(uuid) from public;
+grant execute on function public.rotar_qr_charla(uuid) to authenticated;
+
 create or replace function public.registrar_asistencia_qr(
   p_charla_id uuid,
   p_qr_token text,
@@ -122,9 +202,20 @@ begin
   if usuario_id is null then
     raise exception 'Se requiere una sesión activa' using errcode = '42501';
   end if;
+  if not public.google_email_permitido() then
+    raise exception 'Usa un correo institucional de seis dígitos @unsaac.edu.pe'
+      using errcode = '42501';
+  end if;
   if not exists (
-    select 1 from public.charlas
-    where id = p_charla_id and qr_activo and qr_token = p_qr_token
+    select 1 from public.charlas c
+    where c.id = p_charla_id and c.qr_activo
+      and (
+        c.qr_token = p_qr_token
+        or exists (
+          select 1 from public.qr_token_historial h
+          where h.charla_id = c.id and h.token = p_qr_token
+        )
+      )
   ) then
     raise exception 'El QR es inválido o está inactivo' using errcode = '22023';
   end if;
@@ -148,25 +239,27 @@ grant insert, update on public.asistencias to authenticated;
 drop policy if exists perfiles_consulta_propios on public.perfiles;
 create policy perfiles_consulta_propios on public.perfiles
   for select to authenticated
-  using (id = (select auth.uid()) or (select public.es_admin()));
+  using (public.google_email_permitido() and (id = (select auth.uid()) or (select public.es_admin())));
 
 drop policy if exists charlas_consulta_autenticados on public.charlas;
 create policy charlas_consulta_autenticados on public.charlas
-  for select to authenticated using (true);
+  for select to authenticated using (public.google_email_permitido());
 drop policy if exists charlas_admin_gestion on public.charlas;
 create policy charlas_admin_gestion on public.charlas
   for all to authenticated
-  using ((select public.es_admin()))
-  with check ((select public.es_admin()));
+  using (public.google_email_permitido() and (select public.es_admin()))
+  with check (public.google_email_permitido() and (select public.es_admin()));
 
 drop policy if exists asistencias_consulta_propias_admin on public.asistencias;
 create policy asistencias_consulta_propias_admin on public.asistencias
   for select to authenticated
-  using (estudiante_id = (select auth.uid()) or (select public.es_admin()));
+  using (public.google_email_permitido() and (estudiante_id = (select auth.uid()) or (select public.es_admin())));
 drop policy if exists asistencias_comprobante_propio on public.asistencias;
 create policy asistencias_comprobante_propio on public.asistencias
   for insert to authenticated
   with check (
+    public.google_email_permitido()
+    and
     estudiante_id = (select auth.uid())
     and metodo = 'comprobante'
     and estado = 'pendiente'
@@ -174,8 +267,8 @@ create policy asistencias_comprobante_propio on public.asistencias
 drop policy if exists asistencias_admin_validacion on public.asistencias;
 create policy asistencias_admin_validacion on public.asistencias
   for update to authenticated
-  using ((select public.es_admin()))
-  with check ((select public.es_admin()));
+  using (public.google_email_permitido() and (select public.es_admin()))
+  with check (public.google_email_permitido() and (select public.es_admin()));
 
 -- 5) Charlas demostrativas. Las fechas se calculan desde el día de ejecución.
 insert into public.charlas
@@ -218,15 +311,15 @@ on conflict (id) do update set public = false;
 drop policy if exists comprobantes_subir_propio on storage.objects;
 create policy comprobantes_subir_propio on storage.objects
   for insert to authenticated
-  with check (bucket_id = 'comprobantes' and (storage.foldername(name))[1] = (select auth.uid())::text);
+  with check (public.google_email_permitido() and bucket_id = 'comprobantes' and (storage.foldername(name))[1] = (select auth.uid())::text);
 drop policy if exists comprobantes_admin_consultar on storage.objects;
 create policy comprobantes_admin_consultar on storage.objects
   for select to authenticated
-  using (bucket_id = 'comprobantes' and (select public.es_admin()));
+  using (public.google_email_permitido() and bucket_id = 'comprobantes' and (select public.es_admin()));
 drop policy if exists comprobantes_propios_eliminar on storage.objects;
 create policy comprobantes_propios_eliminar on storage.objects
   for delete to authenticated
-  using (bucket_id = 'comprobantes' and (storage.foldername(name))[1] = (select auth.uid())::text);
+  using (public.google_email_permitido() and bucket_id = 'comprobantes' and (storage.foldername(name))[1] = (select auth.uid())::text);
 
 commit;
 

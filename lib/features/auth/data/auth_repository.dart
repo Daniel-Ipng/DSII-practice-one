@@ -1,8 +1,17 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/perfil.dart';
 
 class AuthRepository {
+  static final _correoInstitucional = RegExp(
+    r'^[0-9]{6}@unsaac\.edu\.pe$',
+    caseSensitive: false,
+  );
+
+  static bool esCorreoGoogleInstitucional(String? email) =>
+      _correoInstitucional.hasMatch(email?.trim() ?? '');
+
   final SupabaseClient _db;
   AuthRepository(this._db);
 
@@ -25,6 +34,32 @@ class AuthRepository {
       password: password,
     );
     return _perfil(res.user!.id);
+  }
+
+  Future<void> iniciarSesionGoogle() async {
+    await _db.auth.signInWithOAuth(
+      OAuthProvider.google,
+      redirectTo: kIsWeb ? null : 'asisteunsaac://login-callback',
+      authScreenLaunchMode: kIsWeb
+          ? LaunchMode.platformDefault
+          : LaunchMode.externalApplication,
+      queryParams: const {'hd': 'unsaac.edu.pe', 'prompt': 'select_account'},
+    );
+  }
+
+  bool get tieneGoogleVinculado =>
+      _db.auth.currentUser?.identities?.any((i) => i.provider == 'google') ??
+      false;
+
+  Future<void> vincularGoogle() async {
+    await _db.auth.linkIdentity(
+      OAuthProvider.google,
+      redirectTo: kIsWeb ? null : 'asisteunsaac://login-callback',
+      authScreenLaunchMode: kIsWeb
+          ? LaunchMode.platformDefault
+          : LaunchMode.externalApplication,
+      queryParams: const {'hd': 'unsaac.edu.pe', 'prompt': 'select_account'},
+    );
   }
 
   Future<Perfil> registrar({

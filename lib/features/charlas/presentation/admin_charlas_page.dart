@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,7 +31,15 @@ class _AdminCharlasPageState extends ConsumerState<AdminCharlasPage> {
 
   Future<void> _importar(BuildContext context, WidgetRef ref) async {
     try {
-      final texto = await rootBundle.loadString('assets/charlas_cc_unsaac.csv');
+      final archivo = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: const ['csv'],
+      );
+      if (archivo == null) return;
+      final texto = utf8.decode(
+        await archivo.readAsBytes(),
+        allowMalformed: true,
+      );
       final lista = CsvParser.parsear(texto);
       final n = await ref.read(charlasProvider.notifier).importar(lista);
       if (context.mounted) {
@@ -36,6 +47,29 @@ class _AdminCharlasPageState extends ConsumerState<AdminCharlasPage> {
           context,
           n == 0
               ? 'Todas las charlas del CSV ya existían'
+              : '$n charlas importadas (${lista.length - n} ya existían)',
+        );
+      }
+    } on FormatException catch (e) {
+      if (context.mounted) _msg(context, 'CSV inválido: ${e.message}');
+    } catch (e) {
+      if (context.mounted) _msg(context, 'No se pudo importar: $e');
+    }
+  }
+
+  Future<void> _importarCatalogoIncluido(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    try {
+      final texto = await rootBundle.loadString('assets/charlas_cc_unsaac.csv');
+      final lista = CsvParser.parsear(texto);
+      final n = await ref.read(charlasProvider.notifier).importar(lista);
+      if (context.mounted) {
+        _msg(
+          context,
+          n == 0
+              ? 'Todas las charlas del catálogo ya existían'
               : '$n charlas importadas (${lista.length - n} ya existían)',
         );
       }
@@ -104,8 +138,13 @@ class _AdminCharlasPageState extends ConsumerState<AdminCharlasPage> {
               actions: [
                 CircleIconButton(
                   icon: Icons.upload_file_outlined,
-                  tooltip: 'Importar desde CSV',
+                  tooltip: 'Seleccionar archivo CSV',
                   onPressed: () => _importar(context, ref),
+                ),
+                CircleIconButton(
+                  icon: Icons.library_add_outlined,
+                  tooltip: 'Importar catálogo UNSAAC incluido',
+                  onPressed: () => _importarCatalogoIncluido(context, ref),
                 ),
                 CircleIconButton(
                   icon: Icons.logout_rounded,

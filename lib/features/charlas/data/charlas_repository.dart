@@ -30,6 +30,7 @@ class CharlasRepository {
             'lugar': charla.lugar,
             'horas': charla.horas,
             'qr_token': charla.qrToken,
+            'qr_token_previo': charla.qrTokenPrevio,
             'qr_activo': charla.qrActivo,
           }),
         );

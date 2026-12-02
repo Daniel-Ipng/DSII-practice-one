@@ -268,3 +268,15 @@ SQLite conserva la caché de charlas y una cola de registros QR o comprobantes. 
 ## Catálogo CSV
 
 El archivo `assets/charlas_cc_unsaac.csv` está integrado en el proyecto. El administrador puede importarlo desde la pantalla **Charlas**. El parser admite CSV delimitado por coma o punto y coma, con encabezados `titulo`, `area`, `ponente`, `fecha` y `hora`; también acepta `lugar` y `horas`.
+
+### Inicio de sesi?n con Google institucional (Android)
+
+El acceso con Google acepta ?nicamente direcciones con el formato `123456@unsaac.edu.pe` (seis d?gitos exactos). La app env?a `hd=unsaac.edu.pe` como sugerencia al selector de Google y valida el correo; la base de datos bloquea las cuentas Google que no cumplen el formato.
+
+1. En Google Cloud Console, crea un OAuth Client ID de tipo **Web application**. A?ade como redirect URI `https://syltfcljcnexlqasunqf.supabase.co/auth/v1/callback`.
+2. En Supabase, abre **Authentication > Providers > Google**, habil?talo y registra el Client ID y Client Secret de Google.
+3. En **Authentication > URL Configuration > Additional Redirect URLs**, agrega `asisteunsaac://login-callback`.
+4. Ejecuta `supabase/migrations/20261202_google_email_guard.sql` en el SQL Editor despu?s de la migraci?n de seguridad existente.
+5. Ejecuta `supabase/migrations/20261202_qr_rotation.sql` despu?s de la validaci?n institucional. El QR cambia cada 30 segundos; el servidor conserva los tokens anteriores mientras el QR de la charla siga activo para que se puedan sincronizar escaneos offline.
+
+No guardes el Client Secret dentro de Flutter. Las cuentas actuales conservan el acceso por c?digo y contrase?a. Para usar Google con una cuenta existente, habilita **Enable Manual Linking** en Supabase Auth, inicia sesi?n con c?digo y contrase?a y usa **Vincular Google institucional** desde el perfil. Despu?s podr?s entrar con Google a la misma cuenta. Los nuevos usuarios pueden entrar directamente con Google.

@@ -185,27 +185,74 @@ String _iniciales(String? nombre) {
   return (primera + segunda).toUpperCase();
 }
 
+String _rutaComprobante(String referencia) {
+  final uri = Uri.tryParse(referencia);
+  if (uri != null && uri.hasScheme) {
+    final indice = uri.pathSegments.indexOf('comprobantes');
+    if (indice < 0 || indice + 1 >= uri.pathSegments.length) {
+      throw const FormatException(
+        'La referencia del comprobante no es válida.',
+      );
+    }
+    return uri.pathSegments.skip(indice + 1).join('/');
+  }
+  return referencia;
+}
+
 Future<void> _abrirComprobante(BuildContext context, String referencia) async {
   try {
-    final uri = Uri.tryParse(referencia);
-    String path = referencia;
-    if (uri != null && uri.hasScheme) {
-      final indice = uri.pathSegments.indexOf('comprobantes');
-      if (indice < 0 || indice + 1 >= uri.pathSegments.length) {
-        throw const FormatException(
-          'La referencia del comprobante no es válida.',
-        );
-      }
-      path = uri.pathSegments.skip(indice + 1).join('/');
-    }
+    final path = _rutaComprobante(referencia);
     final signedUrl = await Supabase.instance.client.storage
         .from('comprobantes')
         .createSignedUrl(path, 300);
-    final opened = await launchUrl(
-      Uri.parse(signedUrl),
-      mode: LaunchMode.externalApplication,
+    if (!context.mounted) return;
+
+    if (path.toLowerCase().endsWith('.pdf')) {
+      final opened = await launchUrl(
+        Uri.parse(signedUrl),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!opened) throw Exception('El sistema no pudo abrir el PDF.');
+      return;
+    }
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => Dialog(
+        insetPadding: const EdgeInsets.all(12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: MediaQuery.sizeOf(dialogContext).height * 0.7,
+              child: InteractiveViewer(
+                maxScale: 5,
+                child: Center(
+                  child: Image.network(
+                    signedUrl,
+                    loadingBuilder: (_, child, progress) => progress == null
+                        ? child
+                        : const Center(child: CircularProgressIndicator()),
+                    errorBuilder: (_, _, _) => const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Text('No se pudo mostrar la imagen.'),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            TextButton.icon(
+              onPressed: () => launchUrl(
+                Uri.parse(signedUrl),
+                mode: LaunchMode.externalApplication,
+              ),
+              icon: const Icon(Icons.open_in_new, size: 18),
+              label: const Text('Abrir fuera de la app'),
+            ),
+          ],
+        ),
+      ),
     );
-    if (!opened) throw Exception('El sistema no pudo abrir el archivo.');
   } catch (error) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
