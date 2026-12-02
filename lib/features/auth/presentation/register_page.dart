@@ -14,167 +14,125 @@ class RegisterPage extends ConsumerStatefulWidget {
 }
 
 class _RegisterPageState extends ConsumerState<RegisterPage> {
-  final _formKey = GlobalKey<FormState>();
-  final _codigo = TextEditingController();
-  final _nombres = TextEditingController();
-  final _apellidos = TextEditingController();
-  final _password = TextEditingController();
   bool _cargando = false;
-  bool _oculto = true;
 
-  @override
-  void dispose() {
-    _codigo.dispose();
-    _nombres.dispose();
-    _apellidos.dispose();
-    _password.dispose();
-    super.dispose();
-  }
-
-  Future<void> _registrar() async {
-    if (!_formKey.currentState!.validate()) return;
+  Future<void> _registrarConGoogle() async {
     setState(() => _cargando = true);
     try {
-      await ref
-          .read(authControllerProvider.notifier)
-          .registrar(
-            codigo: _codigo.text,
-            nombres: _nombres.text,
-            apellidos: _apellidos.text,
-            password: _password.text,
-          );
-      if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
-    } on AuthException catch (e) {
-      _mensaje(e.message);
-    } on PostgrestException catch (e) {
-      _mensaje(e.message);
+      await ref.read(authControllerProvider.notifier).iniciarSesionGoogle();
+    } on AuthException catch (error) {
+      _mensaje(error.message);
     } catch (_) {
-      _mensaje('No se pudo registrar. Revisa tu conexión.');
+      _mensaje('No se pudo continuar con Google. Inténtalo nuevamente.');
     } finally {
       if (mounted) setState(() => _cargando = false);
     }
   }
 
-  void _mensaje(String message) {
+  void _mensaje(String texto) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(SnackBar(content: Text(texto)));
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Crear cuenta')),
-      body: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SectionHeader(
-                      title: 'Registro de estudiante',
-                      subtitle: 'Ingresa tus datos universitarios.',
-                    ),
-                    const SizedBox(height: 18),
-                    AppCard(
-                      child: Column(
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Crear cuenta')),
+    body: SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SectionHeader(
+                  title: 'Registro institucional',
+                  subtitle: 'Crea tu cuenta con el correo de tu universidad.',
+                ),
+                const SizedBox(height: 18),
+                AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: AppColors.softBlue,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: const Icon(
+                          Icons.school_outlined,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'Usa tu cuenta Google UNSAAC',
+                        style: AppTextStyles.sectionTitle,
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'El correo debe tener tu código de 6 dígitos y terminar en @unsaac.edu.pe. Si ya existe una cuenta con ese correo, entrarás a ese mismo perfil; si no, crearemos tu perfil al completar el acceso.',
+                        style: AppTextStyles.body,
+                      ),
+                      const SizedBox(height: 16),
+                      const Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          AppTextField(
-                            label: 'Código universitario',
-                            controller: _codigo,
-                            keyboardType: TextInputType.number,
-                            textInputAction: TextInputAction.next,
-                            prefixIcon: const Icon(Icons.badge_outlined),
-                            validator: (value) =>
-                                value == null || value.trim().isEmpty
-                                ? 'Ingresa tu código universitario.'
-                                : null,
+                          Icon(
+                            Icons.info_outline_rounded,
+                            size: 18,
+                            color: AppColors.secondary,
                           ),
-                          const SizedBox(height: 12),
-                          AppTextField(
-                            label: 'Nombres',
-                            controller: _nombres,
-                            textCapitalization: TextCapitalization.words,
-                            textInputAction: TextInputAction.next,
-                            prefixIcon: const Icon(Icons.person_outline),
-                            validator: (value) =>
-                                value == null || value.trim().isEmpty
-                                ? 'Ingresa tus nombres.'
-                                : null,
-                          ),
-                          const SizedBox(height: 12),
-                          AppTextField(
-                            label: 'Apellidos',
-                            controller: _apellidos,
-                            textCapitalization: TextCapitalization.words,
-                            textInputAction: TextInputAction.next,
-                            prefixIcon: const Icon(Icons.people_outline),
-                            validator: (value) =>
-                                value == null || value.trim().isEmpty
-                                ? 'Ingresa tus apellidos.'
-                                : null,
-                          ),
-                          const SizedBox(height: 12),
-                          AppTextField(
-                            label: 'Contraseña',
-                            controller: _password,
-                            obscureText: _oculto,
-                            textInputAction: TextInputAction.done,
-                            onFieldSubmitted: (_) => _registrar(),
-                            helperText: 'Mínimo 6 caracteres',
-                            prefixIcon: const Icon(Icons.lock_outline),
-                            suffixIcon: IconButton(
-                              tooltip: _oculto
-                                  ? 'Mostrar contraseña'
-                                  : 'Ocultar contraseña',
-                              onPressed: () =>
-                                  setState(() => _oculto = !_oculto),
-                              icon: Icon(
-                                _oculto
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined,
-                              ),
+                          SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'El registro nuevo solo está disponible con Google. Las cuentas existentes también pueden seguir entrando con código y contraseña.',
+                              style: AppTextStyles.secondary,
                             ),
-                            validator: (value) => (value?.length ?? 0) < 6
-                                ? 'La contraseña debe tener al menos 6 caracteres.'
-                                : null,
                           ),
                         ],
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    AppButton(
-                      text: 'Crear cuenta',
-                      icon: Icons.person_add_alt_outlined,
-                      isLoading: _cargando,
-                      expanded: true,
-                      onPressed: _registrar,
-                    ),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Ya tengo una cuenta'),
-                    ),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Tus datos se utilizan para identificar tus asistencias.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColors.textSecondary),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: _cargando ? null : _registrarConGoogle,
+                    icon: _cargando
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Text(
+                            'G',
+                            style: TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF4285F4),
+                            ),
+                          ),
+                    label: const Text('Continuar con Google institucional'),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Volver al inicio de sesión'),
+                ),
+              ],
             ),
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }

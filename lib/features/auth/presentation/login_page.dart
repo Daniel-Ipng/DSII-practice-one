@@ -91,6 +91,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         child: Column(
           children: [
             GradientHeader(
+              backgroundImage: 'assets/fondos/fondo1.jpg',
               padding: const EdgeInsets.fromLTRB(8, 4, 8, 40),
               child: Column(
                 children: [
@@ -106,22 +107,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           ),
                   ),
                   Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: const BoxDecoration(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
                       color: Colors.white,
-                      shape: BoxShape.circle,
+                      borderRadius: BorderRadius.circular(18),
                     ),
-                    child: const EscudoUnsaac(size: 54),
+                    child: const AppLogo(size: 102),
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'AsisteUNSAAC',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 8),
                   const Text(
                     'Tu asistencia, nuestra prioridad',
                     style: TextStyle(color: Colors.white70, fontSize: 13),

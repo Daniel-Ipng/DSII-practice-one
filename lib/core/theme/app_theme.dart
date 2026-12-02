@@ -19,7 +19,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: AppColors.background,
+      scaffoldBackgroundColor: Colors.transparent,
       fontFamily: 'Inter',
       textTheme: ThemeData.light().textTheme.apply(
         bodyColor: AppColors.textPrimary,

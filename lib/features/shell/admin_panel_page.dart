@@ -41,6 +41,7 @@ class AdminPanelPage extends ConsumerWidget {
           padding: const EdgeInsets.only(bottom: 28),
           children: [
             GradientHeader(
+              backgroundImage: 'assets/fondos/fondo1.jpg',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

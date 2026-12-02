@@ -45,7 +45,7 @@ Las versiones exactas están declaradas en `pubspec.yaml` y fijadas para reprodu
 
 Configura la URL del proyecto y su clave publicable en `lib/main.dart`. La clave publicable se puede incluir en el cliente; no pongas una `service_role` key en la aplicación.
 
-El inicio de sesión estudiantil transforma el código en una dirección interna `CODIGO@asiste-unsaac.com`. Para este flujo de práctica, desactiva la confirmación por correo en **Authentication > Providers > Email**; de lo contrario, Supabase intentará verificar una dirección que el estudiante no controla. Las cuentas docentes pueden iniciar sesión con su correo.
+El código estudiantil se usa como identidad compartida para contraseña y Google: `CODIGO@unsaac.edu.pe`. En Supabase, desactiva **Confirm email** en **Authentication > Providers > Email**; los estudiantes no reciben mensajes en esa dirección. Con esa opción desactivada, Supabase confirma las direcciones al crear la cuenta. Las cuentas admin creadas desde el dashboard pueden conservar su correo propio y entrar escribiéndolo completo. El registro nuevo de estudiantes se realiza solo con Google institucional; las cuentas anteriores conservan el inicio de sesión con contraseña.
 
 El código usa estas tablas existentes: `perfiles`, `charlas` y `asistencias`. Para un proyecto vacío, sus columnas requeridas son:
 
@@ -88,37 +88,7 @@ La aplicación no ejecuta estas sentencias por sí misma. No las vuelvas a ejecu
 
 ### Perfil al registrarse
 
-El registro de Auth incluye `codigo`, `nombres` y `apellidos` en los metadatos del usuario. Este trigger crea el perfil con rol de estudiante para que la aplicación pueda cargarlo después del registro:
-
-```sql
-create or replace function public.crear_perfil_estudiante()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  insert into public.perfiles (id, codigo, nombres, apellidos, rol)
-  values (
-    new.id,
-    new.raw_user_meta_data ->> 'codigo',
-    coalesce(new.raw_user_meta_data ->> 'nombres', ''),
-    coalesce(new.raw_user_meta_data ->> 'apellidos', ''),
-    'estudiante'
-  )
-  on conflict (id) do update set
-    codigo = excluded.codigo,
-    nombres = excluded.nombres,
-    apellidos = excluded.apellidos;
-  return new;
-end;
-$$;
-
-drop trigger if exists asisteunsaac_create_student_profile on auth.users;
-create trigger asisteunsaac_create_student_profile
-  after insert on auth.users
-  for each row execute procedure public.crear_perfil_estudiante();
-```
+El trigger definitivo exige Google institucional para las altas de estudiantes y crea el perfil desde el correo verificado. En una base nueva, aplica las migraciones `20261202_security_and_qr.sql`, `20261202_google_email_guard.sql` y `20261202_codigo_como_identidad.sql` despues de crear las tablas. El alta manual de administradores con correo propio se conserva.
 
 Promueve manualmente la cuenta docente de confianza después de registrarla:
 
@@ -269,14 +239,29 @@ SQLite conserva la caché de charlas y una cola de registros QR o comprobantes. 
 
 El archivo `assets/charlas_cc_unsaac.csv` está integrado en el proyecto. El administrador puede importarlo desde la pantalla **Charlas**. El parser admite CSV delimitado por coma o punto y coma, con encabezados `titulo`, `area`, `ponente`, `fecha` y `hora`; también acepta `lugar` y `horas`.
 
-### Inicio de sesi?n con Google institucional (Android)
+### Migrar el codigo como identidad de estudiante
 
-El acceso con Google acepta ?nicamente direcciones con el formato `123456@unsaac.edu.pe` (seis d?gitos exactos). La app env?a `hd=unsaac.edu.pe` como sugerencia al selector de Google y valida el correo; la base de datos bloquea las cuentas Google que no cumplen el formato.
+Antes de aplicar `supabase/migrations/20261202_codigo_como_identidad.sql`, revisa posibles cuentas duplicadas en SQL Editor:
 
-1. En Google Cloud Console, crea un OAuth Client ID de tipo **Web application**. Añade como redirect URI `https://tfcljcnexlqasunqf.supabase.co/auth/v1/callback`.
-2. En Supabase, abre **Authentication > Providers > Google**, habil?talo y registra el Client ID y Client Secret de Google.
-3. En **Authentication > URL Configuration > Additional Redirect URLs**, agrega `asisteunsaac://login-callback`.
-4. Ejecuta `supabase/migrations/20261202_google_email_guard.sql` en el SQL Editor despu?s de la migraci?n de seguridad existente.
-5. Ejecuta `supabase/migrations/20261202_qr_rotation.sql` despu?s de la validaci?n institucional. El QR cambia cada 30 segundos; el servidor conserva los tokens anteriores mientras el QR de la charla siga activo para que se puedan sincronizar escaneos offline.
+```sql
+select u.id, u.email, p.codigo
+from auth.users u
+left join public.perfiles p on p.id = u.id
+where u.email ilike '%@asiste-unsaac.com'
+   or u.email ilike '%@unsaac.edu.pe'
+order by p.codigo;
+```
 
-No guardes el Client Secret dentro de Flutter. Las cuentas actuales conservan el acceso por c?digo y contrase?a. Para usar Google con una cuenta existente, habilita **Enable Manual Linking** en Supabase Auth, inicia sesi?n con c?digo y contrase?a y usa **Vincular Google institucional** desde el perfil. Despu?s podr?s entrar con Google a la misma cuenta. Los nuevos usuarios pueden entrar directamente con Google.
+Si dos IDs comparten codigo, conserva la cuenta con perfil e historial de asistencias y resuelve la cuenta duplicada sin perfil desde **Authentication > Users**. La migracion se detiene si el correo institucional ya pertenece a otra cuenta. Actualiza el correo de Auth sin cambiar UUID, perfil ni asistencias. Si no existe cuenta, el primer acceso con Google crea el usuario y su perfil.
+
+### Inicio de sesion Google institucional (Android)
+
+El registro nuevo y el acceso con Google requieren el formato exacto `123456@unsaac.edu.pe`. El registro de estudiantes solo esta disponible con Google; las cuentas existentes pueden seguir iniciando sesion con codigo y contrasena. En Supabase, desactiva **Confirm email** en **Authentication > Providers > Email** porque los estudiantes no reciben mensajes en la direccion institucional usada en este proyecto de practica. Al desactivarlo, Supabase confirma las direcciones al registrarse.
+
+1. En Google Cloud Console, crea un OAuth Client ID de tipo **Web application** y agrega `https://tfcljcnexlqasunqf.supabase.co/auth/v1/callback` como URI de redireccion autorizada.
+2. En Supabase, habilita Google en **Authentication > Providers > Google** e ingresa el Client ID y Client Secret web.
+3. Agrega `asisteunsaac://login-callback` en **Authentication > URL Configuration > Additional Redirect URLs**.
+4. Ejecuta `supabase/migrations/20261202_google_email_guard.sql` despues de la migracion de seguridad existente y luego `supabase/migrations/20261202_codigo_como_identidad.sql` para convertir las cuentas antiguas y conservar el mismo perfil.
+5. Ejecuta `supabase/migrations/20261202_qr_rotation.sql` despues de la validacion del correo institucional.
+
+Si el correo institucional coincide con una cuenta existente, Supabase puede vincular Google con ese usuario. Si no existe, el primer acceso crea el usuario y su perfil. Si una cuenta existente no se vincula automaticamente, inicia sesion con su codigo y contrasena y usa **Vincular Google institucional** en el perfil.

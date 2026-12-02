@@ -67,18 +67,50 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  codigo_correo text := substring(
+    lower(coalesce(new.email, ''))
+    from '^([0-9]{6})@unsaac[.]edu[.]pe$'
+  );
+  codigo_metadata text := nullif(btrim(new.raw_user_meta_data ->> 'codigo'), '');
+  nombre_google text := coalesce(
+    new.raw_user_meta_data ->> 'full_name',
+    new.raw_user_meta_data ->> 'name',
+    ''
+  );
 begin
+  if codigo_metadata is not null
+     and new.raw_app_meta_data ->> 'provider' is distinct from 'google' then
+    raise exception 'El registro de estudiantes solo esta disponible con Google institucional'
+      using errcode = '42501';
+  end if;
+
+  if codigo_correo is not null
+     and new.raw_app_meta_data ->> 'provider' is distinct from 'google' then
+    raise exception 'Usa Google para registrar tu cuenta institucional'
+      using errcode = '42501';
+  end if;
+
   if new.raw_app_meta_data ->> 'provider' = 'google'
-     and coalesce(new.email, '') !~* '^[0-9]{6}@unsaac[.]edu[.]pe$' then
-    raise exception 'Usa un correo institucional de seis dígitos @unsaac.edu.pe'
+     and codigo_correo is null then
+    raise exception 'Usa tu correo institucional de seis digitos @unsaac.edu.pe'
+      using errcode = '42501';
+  end if;
+
+  if codigo_metadata is not null and (
+    codigo_metadata !~ '^[0-9]{6}$'
+    or codigo_correo is null
+    or codigo_metadata <> codigo_correo
+  ) then
+    raise exception 'El codigo debe coincidir con tu correo institucional'
       using errcode = '42501';
   end if;
 
   insert into public.perfiles (id, codigo, nombres, apellidos, rol)
   values (
     new.id,
-    coalesce(new.raw_user_meta_data ->> 'codigo', split_part(new.email, '@', 1)),
-    coalesce(new.raw_user_meta_data ->> 'nombres', new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name', ''),
+    coalesce(codigo_correo, codigo_metadata, split_part(new.email, '@', 1)),
+    coalesce(new.raw_user_meta_data ->> 'nombres', nombre_google),
     coalesce(new.raw_user_meta_data ->> 'apellidos', ''),
     'estudiante'
   )

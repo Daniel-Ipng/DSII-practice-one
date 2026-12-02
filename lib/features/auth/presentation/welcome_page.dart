@@ -38,6 +38,26 @@ class WelcomePage extends StatelessWidget {
                         ),
                         child: Stack(
                           children: [
+                            Positioned.fill(
+                              child: Image.asset(
+                                'assets/fondos/fondo1.jpg',
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                            Positioned.fill(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      AppColors.primary.withValues(alpha: .78),
+                                      AppColors.primary.withValues(alpha: .56),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
                             const Positioned(
                               top: -55,
                               right: -45,
@@ -55,25 +75,14 @@ class WelcomePage extends StatelessWidget {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Container(
-                                      padding: const EdgeInsets.all(12),
-                                      decoration: const BoxDecoration(
+                                      padding: const EdgeInsets.all(4),
+                                      decoration: BoxDecoration(
                                         color: Colors.white,
-                                        shape: BoxShape.circle,
+                                        borderRadius: BorderRadius.circular(24),
                                       ),
-                                      child: const EscudoUnsaac(size: 62),
+                                      child: AppLogo(size: compact ? 132 : 164),
                                     ),
-                                    const SizedBox(height: 16),
-                                    Text(
-                                      'AsisteUNSAAC',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .headlineMedium
-                                          ?.copyWith(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                    ),
-                                    const SizedBox(height: 6),
+                                    const SizedBox(height: 12),
                                     const Text(
                                       'Control de asistencia a charlas académicas',
                                       textAlign: TextAlign.center,

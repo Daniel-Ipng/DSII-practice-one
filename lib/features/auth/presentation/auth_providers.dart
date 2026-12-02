@@ -93,21 +93,6 @@ class AuthController extends AsyncNotifier<Perfil?> {
 
   Future<void> vincularGoogle() => _repo.vincularGoogle();
 
-  Future<void> registrar({
-    required String codigo,
-    required String nombres,
-    required String apellidos,
-    required String password,
-  }) async {
-    final perfil = await _repo.registrar(
-      codigo: codigo,
-      nombres: nombres,
-      apellidos: apellidos,
-      password: password,
-    );
-    state = AsyncData(perfil);
-  }
-
   Future<void> logout() async {
     await _repo.logout();
     state = const AsyncData(null);

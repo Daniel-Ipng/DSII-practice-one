@@ -15,11 +15,11 @@ class AuthRepository {
   final SupabaseClient _db;
   AuthRepository(this._db);
 
-  // Código universitario -> correo interno.
-  // Si ya es un correo (admin), se usa tal cual.
+  // Map student codes to their institutional email. Admins can enter
+  // their full email address and keep it unchanged.
   String _email(String usuario) {
     final u = usuario.trim();
-    return u.contains('@') ? u : '$u@asiste-unsaac.com';
+    return u.contains('@') ? u : '$u@unsaac.edu.pe';
   }
 
   Future<Perfil?> perfilActual() async {
@@ -60,24 +60,6 @@ class AuthRepository {
           : LaunchMode.externalApplication,
       queryParams: const {'hd': 'unsaac.edu.pe', 'prompt': 'select_account'},
     );
-  }
-
-  Future<Perfil> registrar({
-    required String codigo,
-    required String nombres,
-    required String apellidos,
-    required String password,
-  }) async {
-    final res = await _db.auth.signUp(
-      email: _email(codigo),
-      password: password,
-      data: {
-        'codigo': codigo.trim(),
-        'nombres': nombres.trim(),
-        'apellidos': apellidos.trim(),
-      },
-    );
-    return _perfil(res.user!.id);
   }
 
   Future<Perfil> _perfil(String id) async {

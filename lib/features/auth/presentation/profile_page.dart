@@ -23,152 +23,157 @@ class ProfilePage extends ConsumerWidget {
     final googleVinculado = auth.tieneGoogleVinculado;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(title: const Text('Mi perfil')),
-      body: SafeArea(
-        top: false,
-        child: LayoutBuilder(
-          builder: (context, constraints) => ListView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-            children: [
-              Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 600),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _IdentityHeader(
-                        nombre: nombre.isEmpty ? 'Usuario' : nombre,
-                        rol: esAdmin ? 'Administrador' : 'Estudiante',
-                        fotoUrl: perfil.fotoUrl,
-                        codigo: perfil.codigo,
-                      ),
-                      const SizedBox(height: 24),
-                      if (esAdmin)
-                        const _AdminOverview()
-                      else
-                        const _StudentOverview(),
-                      const SizedBox(height: 24),
-                      const SectionHeader(
-                        title: 'Datos de la cuenta',
-                        subtitle: 'Información asociada a tu acceso.',
-                      ),
-                      const SizedBox(height: 12),
-                      AppCard(
-                        padding: EdgeInsets.zero,
-                        child: Column(
-                          children: [
-                            _InfoRow(
-                              icon: Icons.person_outline_rounded,
-                              label: 'Nombre completo',
-                              value: nombre.isEmpty ? 'Sin nombre' : nombre,
-                            ),
-                            const Divider(height: 1, indent: 56),
-                            _InfoRow(
-                              icon: esAdmin
-                                  ? Icons.admin_panel_settings_outlined
-                                  : Icons.badge_outlined,
-                              label: esAdmin
-                                  ? 'Rol de acceso'
-                                  : 'Código universitario',
-                              value: esAdmin
-                                  ? 'Administrador'
-                                  : perfil.codigo ?? 'No disponible',
-                              copyValue: esAdmin ? null : perfil.codigo,
-                            ),
-                            const Divider(height: 1, indent: 56),
-                            _InfoRow(
-                              icon: Icons.mail_outline_rounded,
-                              label: 'Correo de acceso',
-                              value: user?.email ?? 'No disponible',
-                              copyValue: user?.email,
-                            ),
-                          ],
+      body: AppWindowBackground(
+        imagePath: 'assets/fondos/fondo2.jpg',
+        overlayOpacity: .88,
+        child: SafeArea(
+          top: false,
+          child: LayoutBuilder(
+            builder: (context, constraints) => ListView(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+              children: [
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 600),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _IdentityHeader(
+                          nombre: nombre.isEmpty ? 'Usuario' : nombre,
+                          rol: esAdmin ? 'Administrador' : 'Estudiante',
+                          fotoUrl: perfil.fotoUrl,
+                          codigo: perfil.codigo,
                         ),
-                      ),
-                      const SizedBox(height: 24),
-                      const SectionHeader(
-                        title: 'Métodos de acceso',
-                        subtitle: 'Administra cómo inicias sesión.',
-                      ),
-                      const SizedBox(height: 12),
-                      AppCard(
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 42,
-                              height: 42,
-                              decoration: BoxDecoration(
-                                color: googleVinculado
-                                    ? const Color(0xFFEAF5F1)
-                                    : AppColors.softBlue,
-                                borderRadius: BorderRadius.circular(13),
-                              ),
-                              child: Icon(
-                                Icons.g_mobiledata_rounded,
-                                size: 30,
-                                color: googleVinculado
-                                    ? AppColors.success
-                                    : AppColors.primary,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    'Google institucional',
-                                    style: AppTextStyles.body,
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    googleVinculado
-                                        ? 'Cuenta vinculada'
-                                        : 'Acceso todavía no vinculado',
-                                    style: AppTextStyles.secondary,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            if (googleVinculado)
-                              const Icon(
-                                Icons.check_circle_rounded,
-                                color: AppColors.success,
-                                size: 21,
-                              )
-                            else
-                              TextButton(
-                                onPressed: () => _vincularGoogle(context, ref),
-                                child: const Text('Vincular'),
-                              ),
-                          ],
+                        const SizedBox(height: 24),
+                        if (esAdmin)
+                          const _AdminOverview()
+                        else
+                          const _StudentOverview(),
+                        const SizedBox(height: 24),
+                        const SectionHeader(
+                          title: 'Datos de la cuenta',
+                          subtitle: 'Información asociada a tu acceso.',
                         ),
-                      ),
-                      const SizedBox(height: 28),
-                      OutlinedButton.icon(
-                        onPressed: () => _cerrarSesion(context, ref),
-                        icon: const Icon(Icons.logout_rounded),
-                        label: const Text('Cerrar sesión'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.error,
-                          side: const BorderSide(color: AppColors.border),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        const SizedBox(height: 12),
+                        AppCard(
+                          padding: EdgeInsets.zero,
+                          child: Column(
+                            children: [
+                              _InfoRow(
+                                icon: Icons.person_outline_rounded,
+                                label: 'Nombre completo',
+                                value: nombre.isEmpty ? 'Sin nombre' : nombre,
+                              ),
+                              const Divider(height: 1, indent: 56),
+                              _InfoRow(
+                                icon: esAdmin
+                                    ? Icons.admin_panel_settings_outlined
+                                    : Icons.badge_outlined,
+                                label: esAdmin
+                                    ? 'Rol de acceso'
+                                    : 'Código universitario',
+                                value: esAdmin
+                                    ? 'Administrador'
+                                    : perfil.codigo ?? 'No disponible',
+                                copyValue: esAdmin ? null : perfil.codigo,
+                              ),
+                              const Divider(height: 1, indent: 56),
+                              _InfoRow(
+                                icon: Icons.mail_outline_rounded,
+                                label: 'Correo de acceso',
+                                value: user?.email ?? 'No disponible',
+                                copyValue: user?.email,
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 16),
-                      Center(
-                        child: Text(
-                          'AsisteUNSAAC · ${esAdmin ? 'Administración' : 'Comunidad estudiantil'}',
-                          textAlign: TextAlign.center,
-                          style: AppTextStyles.secondary,
+                        const SizedBox(height: 24),
+                        const SectionHeader(
+                          title: 'Métodos de acceso',
+                          subtitle: 'Administra cómo inicias sesión.',
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 12),
+                        AppCard(
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 42,
+                                height: 42,
+                                decoration: BoxDecoration(
+                                  color: googleVinculado
+                                      ? const Color(0xFFEAF5F1)
+                                      : AppColors.softBlue,
+                                  borderRadius: BorderRadius.circular(13),
+                                ),
+                                child: Icon(
+                                  Icons.g_mobiledata_rounded,
+                                  size: 30,
+                                  color: googleVinculado
+                                      ? AppColors.success
+                                      : AppColors.primary,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'Google institucional',
+                                      style: AppTextStyles.body,
+                                    ),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      googleVinculado
+                                          ? 'Cuenta vinculada'
+                                          : 'Acceso todavía no vinculado',
+                                      style: AppTextStyles.secondary,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (googleVinculado)
+                                const Icon(
+                                  Icons.check_circle_rounded,
+                                  color: AppColors.success,
+                                  size: 21,
+                                )
+                              else
+                                TextButton(
+                                  onPressed: () =>
+                                      _vincularGoogle(context, ref),
+                                  child: const Text('Vincular'),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 28),
+                        OutlinedButton.icon(
+                          onPressed: () => _cerrarSesion(context, ref),
+                          icon: const Icon(Icons.logout_rounded),
+                          label: const Text('Cerrar sesión'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.error,
+                            side: const BorderSide(color: AppColors.border),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Center(
+                          child: Text(
+                            'AsisteUNSAAC · ${esAdmin ? 'Administración' : 'Comunidad estudiantil'}',
+                            textAlign: TextAlign.center,
+                            style: AppTextStyles.secondary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

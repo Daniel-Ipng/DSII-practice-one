@@ -10,11 +10,12 @@ import 'features/auth/presentation/welcome_page.dart';
 import 'features/auth/presentation/register_page.dart';
 import 'features/asistencia/presentation/asistencia_providers.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/app_components.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Supabase.initialize(
-    url: 'https://syltfcljcnexlqasunqf.supabase.co',
+    url: 'https://tfcljcnexlqasunqf.supabase.co',
     publishableKey: 'sb_publishable_oul__N4_wrz9MdUEdRg-Vg_JZ6gekva',
   );
   runApp(const ProviderScope(child: MyApp()));
@@ -29,6 +30,8 @@ class MyApp extends StatelessWidget {
       title: 'AsisteUNSAAC',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
+      builder: (context, child) =>
+          AppWindowBackground(child: child ?? const SizedBox.shrink()),
       home: const AuthGate(),
     );
   }

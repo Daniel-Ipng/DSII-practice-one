@@ -269,19 +269,76 @@ class GradientHeader extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.fromLTRB(20, 8, 20, 32),
+    this.backgroundImage,
   });
   final Widget child;
   final EdgeInsetsGeometry padding;
+  final String? backgroundImage;
+
   @override
   Widget build(BuildContext context) => ClipPath(
     clipper: const CurvedBottomClipper(),
-    child: DecoratedBox(
-      decoration: const BoxDecoration(gradient: AppColors.gradientHeader),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(padding: padding, child: child),
-      ),
+    child: Stack(
+      children: [
+        if (backgroundImage == null)
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(gradient: AppColors.gradientHeader),
+            ),
+          )
+        else ...[
+          Positioned.fill(
+            child: Image.asset(backgroundImage!, fit: BoxFit.cover),
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    AppColors.primary.withValues(alpha: .82),
+                    AppColors.secondary.withValues(alpha: .68),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+        SafeArea(
+          bottom: false,
+          child: Padding(padding: padding, child: child),
+        ),
+      ],
     ),
+  );
+}
+
+class AppWindowBackground extends StatelessWidget {
+  const AppWindowBackground({
+    super.key,
+    required this.child,
+    this.imagePath = 'assets/fondos/fondo3.jpg',
+    this.overlayOpacity = .84,
+  });
+
+  final Widget child;
+  final String imagePath;
+  final double overlayOpacity;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      Image.asset(
+        imagePath,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) =>
+            const ColoredBox(color: AppColors.background),
+      ),
+      ColoredBox(color: AppColors.background.withValues(alpha: overlayOpacity)),
+      child,
+    ],
   );
 }
 
@@ -295,6 +352,25 @@ class EscudoUnsaac extends StatelessWidget {
     errorBuilder: (_, _, _) => Icon(
       Icons.account_balance_outlined,
       size: size * .8,
+      color: AppColors.primary,
+    ),
+  );
+}
+
+class AppLogo extends StatelessWidget {
+  const AppLogo({super.key, this.size = 120});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+    'assets/images/logoAsistencia.png',
+    width: size,
+    height: size,
+    fit: BoxFit.contain,
+    errorBuilder: (_, _, _) => Icon(
+      Icons.qr_code_2_rounded,
+      size: size * .72,
       color: AppColors.primary,
     ),
   );

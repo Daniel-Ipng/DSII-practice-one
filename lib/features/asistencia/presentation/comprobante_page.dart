@@ -104,7 +104,7 @@ class _ComprobantePageState extends ConsumerState<ComprobantePage> {
     if (_charlaId == null && charlas.isNotEmpty) _charlaId = charlas.first.id;
 
     return Scaffold(
-      backgroundColor: AppColors.fondo,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(title: const Text('Cargar comprobante')),
       body: SafeArea(
         top: false,
