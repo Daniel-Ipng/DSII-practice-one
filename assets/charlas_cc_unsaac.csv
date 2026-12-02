@@ -1,0 +1,11 @@
+id,titulo,area,ponente,fecha,hora,lugar,horas
+1,Introducción a los Modelos de Lenguaje,IA,Dr. Carlos Quispe,2026-12-08,16:00,Paraninfo UNSAAC,2
+2,Arquitecturas de Software Escalables,Software,Mg. Rosa Huamán,2026-12-09,09:00,Auditorio EPIIS,2
+3,Ciberseguridad en Aplicaciones Móviles,Seguridad,Ing. Luis Mamani,2026-12-10,10:00,Auditorio EPIIS,1
+4,Visión Computacional con Deep Learning,IA,Dra. Ana Condori,2026-12-11,15:00,Paraninfo UNSAAC,2
+5,Gráficos 3D en Tiempo Real,Gráfica,Mg. Pedro Ccori,2026-12-12,11:00,Laboratorio 3,1
+6,DevOps y Entrega Continua,Software,Ing. María Quispe,2026-12-15,16:00,Auditorio EPIIS,2
+7,Hacking Ético: Fundamentos,Seguridad,Ing. Jorge Álvarez,2026-12-16,10:00,Laboratorio 2,2
+8,Ciencia de Datos para el Sector Salud,Datos,Dra. Elena Flores,2026-12-17,09:00,Paraninfo UNSAAC,2
+9,Computación en la Nube,Redes,Mg. Raúl Torres,2026-12-18,15:00,Auditorio EPIIS,1
+10,Ética e IA Generativa,IA,Dr. Julio Mendoza,2026-12-19,17:00,Paraninfo UNSAAC,1

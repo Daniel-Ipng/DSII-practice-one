@@ -1,0 +1,205 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../auth/presentation/auth_providers.dart';
+import '../domain/charla.dart';
+import 'charlas_providers.dart';
+
+class CatalogoPage extends ConsumerWidget {
+  const CatalogoPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final charlas = ref.watch(charlasFiltradasProvider);
+    final filtros = ref.watch(filtrosProvider);
+    final todas = ref.watch(charlasProvider).value ?? [];
+    final ctrl = ref.read(filtrosProvider.notifier);
+
+    final areas = todas.map((c) => c.area).toSet().toList()..sort();
+    final ponentes = todas.map((c) => c.ponente).toSet().toList()..sort();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Charlas'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            onPressed: () => ref.read(authControllerProvider.notifier).logout(),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: TextField(
+              onChanged: ctrl.setBusqueda,
+              decoration: InputDecoration(
+                hintText: 'Buscar charlas...',
+                prefixIcon: const Icon(Icons.search),
+                filled: true,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            height: 44,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              children: [
+                _chipArea('Todas', filtros.area == null, () => ctrl.setArea(null)),
+                for (final a in areas)
+                  _chipArea(a, filtros.area == a, () => ctrl.setArea(a)),
+              ],
+            ),
+          ),
+          SizedBox(
+            height: 48,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: InputChip(
+                    avatar: const Icon(Icons.event, size: 18),
+                    label: Text(filtros.fecha == null
+                        ? 'Fecha'
+                        : '${filtros.fecha!.day}/${filtros.fecha!.month}/${filtros.fecha!.year}'),
+                    selected: filtros.fecha != null,
+                    onPressed: () async {
+                      final d = await showDatePicker(
+                        context: context,
+                        initialDate: filtros.fecha ?? DateTime.now(),
+                        firstDate: DateTime(2020),
+                        lastDate: DateTime(2100),
+                      );
+                      if (d != null) ctrl.setFecha(d);
+                    },
+                    onDeleted:
+                        filtros.fecha == null ? null : () => ctrl.setFecha(null),
+                  ),
+                ),
+                InputChip(
+                  avatar: const Icon(Icons.person_outline, size: 18),
+                  label: Text(filtros.ponente ?? 'Ponente'),
+                  selected: filtros.ponente != null,
+                  onPressed: () async {
+                    final p = await showDialog<String>(
+                      context: context,
+                      builder: (_) => SimpleDialog(
+                        title: const Text('Ponente'),
+                        children: [
+                          for (final p in ponentes)
+                            SimpleDialogOption(
+                              onPressed: () => Navigator.pop(context, p),
+                              child: Text(p),
+                            ),
+                        ],
+                      ),
+                    );
+                    if (p != null) ctrl.setPonente(p);
+                  },
+                  onDeleted:
+                      filtros.ponente == null ? null : () => ctrl.setPonente(null),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: charlas.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('No se pudieron cargar las charlas'),
+                    TextButton(
+                      onPressed: () =>
+                          ref.read(charlasProvider.notifier).recargar(),
+                      child: const Text('Reintentar'),
+                    ),
+                  ],
+                ),
+              ),
+              data: (lista) => RefreshIndicator(
+                onRefresh: () => ref.read(charlasProvider.notifier).recargar(),
+                child: lista.isEmpty
+                    ? ListView(children: const [
+                        SizedBox(height: 120),
+                        Center(child: Text('No hay charlas para mostrar')),
+                      ])
+                    : ListView.builder(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: lista.length,
+                        itemBuilder: (_, i) => _CharlaCard(charla: lista[i]),
+                      ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _chipArea(String texto, bool activo, VoidCallback onTap) => Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: ChoiceChip(
+          label: Text(texto),
+          selected: activo,
+          onSelected: (_) => onTap(),
+        ),
+      );
+}
+
+class _CharlaCard extends StatelessWidget {
+  final Charla charla;
+  const _CharlaCard({required this.charla});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Chip(
+                  label: Text(charla.area),
+                  visualDensity: VisualDensity.compact,
+                ),
+                const Spacer(),
+                Text('${charla.horas.toStringAsFixed(charla.horas % 1 == 0 ? 0 : 1)} h',
+                    style: t.textTheme.labelLarge),
+              ],
+            ),
+            Text(charla.titulo,
+                style: t.textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            _linea(Icons.person_outline, charla.ponente),
+            _linea(Icons.event, '${charla.fechaCorta} • ${charla.hora}'),
+            if (charla.lugar != null) _linea(Icons.place_outlined, charla.lugar!),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _linea(IconData i, String s) => Padding(
+        padding: const EdgeInsets.only(top: 2),
+        child: Row(children: [
+          Icon(i, size: 16),
+          const SizedBox(width: 6),
+          Expanded(child: Text(s)),
+        ]),
+      );
+}
