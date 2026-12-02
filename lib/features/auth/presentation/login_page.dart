@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_components.dart';
 import 'auth_providers.dart';
 import 'register_page.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({super.key, this.onVolver});
+
+  final VoidCallback? onVolver;
 
   @override
   ConsumerState<LoginPage> createState() => _LoginPageState();
@@ -53,49 +54,89 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
+  void _recuperarContrasena() => showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Recuperar contraseña'),
+      content: const Text(
+        'Comunícate con tu administrador o con soporte para restablecer tu contraseña.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx),
+          child: const Text('Entendido'),
+        ),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final verticalPadding = constraints.maxHeight < 560 ? 12.0 : 28.0;
-            return SingleChildScrollView(
-              padding: EdgeInsets.symmetric(
-                horizontal: 20,
-                vertical: verticalPadding,
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            GradientHeader(
+              padding: const EdgeInsets.fromLTRB(8, 4, 8, 40),
+              child: Column(
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: widget.onVolver == null
+                        ? const SizedBox(height: 48)
+                        : IconButton(
+                            tooltip: 'Volver',
+                            color: Colors.white,
+                            icon: const Icon(Icons.arrow_back_rounded),
+                            onPressed: widget.onVolver,
+                          ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const EscudoUnsaac(size: 54),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'AsisteUNSAAC',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Tu asistencia, nuestra prioridad',
+                    style: TextStyle(color: Colors.white70, fontSize: 13),
+                  ),
+                ],
               ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 460),
+            ),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 460),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Center(
-                        child: Image.asset(
-                          'assets/images/escudo_unsaac.png',
-                          height: 72,
-                          errorBuilder: (_, _, _) => const Icon(
-                            Icons.account_balance_outlined,
-                            size: 56,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      const SectionHeader(
-                        title: 'AsisteUNSAAC',
-                        subtitle: 'Control de asistencia a charlas académicas',
-                      ),
-                      const SizedBox(height: 24),
                       AppCard(
+                        padding: const EdgeInsets.all(22),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             Text(
-                              'Iniciar sesión',
+                              'Bienvenido a AsisteUNSAAC',
                               style: Theme.of(context).textTheme.titleLarge
                                   ?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            const SizedBox(height: 4),
+                            const Text(
+                              'Accede con tu cuenta universitaria',
+                              style: AppTextStyles.secondary,
                             ),
                             const SizedBox(height: 16),
                             AppTextField(
@@ -126,9 +167,16 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                 ),
                               ),
                             ),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton(
+                                onPressed: _recuperarContrasena,
+                                child: const Text('¿Olvidaste tu contraseña?'),
+                              ),
+                            ),
                             const SizedBox(height: 18),
                             AppButton(
-                              text: 'Iniciar sesión',
+                              text: 'Ingresar',
                               icon: Icons.login,
                               isLoading: _cargando,
                               expanded: true,
@@ -138,29 +186,30 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      AppSecondaryButton(
-                        text: 'Crear cuenta de estudiante',
-                        icon: Icons.person_add_alt_outlined,
-                        onPressed: () => Navigator.push(
-                          context,
-                          MaterialPageRoute<void>(
-                            builder: (_) => const RegisterPage(),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Text(
+                            '¿No tienes cuenta?',
+                            style: AppTextStyles.secondary,
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'Universidad Nacional de San Antonio Abad del Cusco',
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(color: AppColors.textSecondary),
+                          TextButton(
+                            onPressed: () => Navigator.push(
+                              context,
+                              MaterialPageRoute<void>(
+                                builder: (_) => const RegisterPage(),
+                              ),
+                            ),
+                            child: const Text('Regístrate'),
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ),
               ),
-            );
-          },
+            ),
+          ],
         ),
       ),
     );

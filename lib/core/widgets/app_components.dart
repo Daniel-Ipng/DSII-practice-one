@@ -6,7 +6,7 @@ class AppTextStyles {
   const AppTextStyles._();
 
   static const pageTitle = TextStyle(
-    fontSize: 24,
+    fontSize: 26,
     fontWeight: FontWeight.w700,
     color: AppColors.textPrimary,
   );
@@ -21,6 +21,10 @@ class AppTextStyles {
     color: AppColors.textSecondary,
   );
 }
+
+const kSombraSuave = <BoxShadow>[
+  BoxShadow(color: Color(0x0A12365A), blurRadius: 12, offset: Offset(0, 3)),
+];
 
 class AppTextField extends StatelessWidget {
   const AppTextField({
@@ -84,10 +88,15 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return Container(
       margin: margin,
-      clipBehavior: Clip.antiAlias,
-      child: Padding(padding: padding, child: child),
+      padding: padding,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: kSombraSuave,
+      ),
+      child: child,
     );
   }
 }
@@ -215,13 +224,80 @@ class AppBottomNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return NavigationBar(
-      selectedIndex: selectedIndex,
-      onDestinationSelected: onDestinationSelected,
-      backgroundColor: AppColors.surface,
-      destinations: destinations,
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x0F12365A),
+            blurRadius: 12,
+            offset: Offset(0, -2),
+          ),
+        ],
+      ),
+      child: NavigationBar(
+        selectedIndex: selectedIndex,
+        onDestinationSelected: onDestinationSelected,
+        backgroundColor: AppColors.surface,
+        destinations: destinations,
+      ),
     );
   }
+}
+
+class CurvedBottomClipper extends CustomClipper<Path> {
+  const CurvedBottomClipper({this.profundidad = 28});
+  final double profundidad;
+  @override
+  Path getClip(Size size) => Path()
+    ..lineTo(0, size.height - profundidad)
+    ..quadraticBezierTo(
+      size.width / 2,
+      size.height + profundidad,
+      size.width,
+      size.height - profundidad,
+    )
+    ..lineTo(size.width, 0)
+    ..close();
+  @override
+  bool shouldReclip(covariant CurvedBottomClipper oldClipper) =>
+      oldClipper.profundidad != profundidad;
+}
+
+class GradientHeader extends StatelessWidget {
+  const GradientHeader({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.fromLTRB(20, 8, 20, 32),
+  });
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  @override
+  Widget build(BuildContext context) => ClipPath(
+    clipper: const CurvedBottomClipper(),
+    child: DecoratedBox(
+      decoration: const BoxDecoration(gradient: AppColors.gradientHeader),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(padding: padding, child: child),
+      ),
+    ),
+  );
+}
+
+class EscudoUnsaac extends StatelessWidget {
+  const EscudoUnsaac({super.key, this.size = 72});
+  final double size;
+  @override
+  Widget build(BuildContext context) => Image.asset(
+    'assets/images/escudo_unsaac.png',
+    height: size,
+    errorBuilder: (_, _, _) => Icon(
+      Icons.account_balance_outlined,
+      size: size * .8,
+      color: AppColors.primary,
+    ),
+  );
 }
 
 class ResponsiveBody extends StatelessWidget {

@@ -6,6 +6,8 @@ import 'features/shell/admin_shell.dart';
 import 'features/shell/estudiante_shell.dart';
 import 'features/auth/presentation/auth_providers.dart';
 import 'features/auth/presentation/login_page.dart';
+import 'features/auth/presentation/welcome_page.dart';
+import 'features/auth/presentation/register_page.dart';
 import 'features/asistencia/presentation/asistencia_providers.dart';
 import 'core/theme/app_theme.dart';
 
@@ -32,21 +34,37 @@ class MyApp extends StatelessWidget {
   }
 }
 
-class AuthGate extends ConsumerWidget {
+class AuthGate extends ConsumerStatefulWidget {
   const AuthGate({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends ConsumerState<AuthGate> {
+  bool _verLogin = false;
+
+  @override
+  Widget build(BuildContext context) {
     final auth = ref.watch(authControllerProvider);
     ref.watch(syncServiceProvider);
     return auth.when(
       loading: () =>
           const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (_, _) => const LoginPage(),
+      error: (_, _) => _pantallaInicial(),
       data: (perfil) {
-        if (perfil == null) return const LoginPage();
+        if (perfil == null) return _pantallaInicial();
         return perfil.esAdmin ? const AdminShell() : const EstudianteShell();
       },
     );
   }
+
+  Widget _pantallaInicial() => _verLogin
+      ? LoginPage(onVolver: () => setState(() => _verLogin = false))
+      : WelcomePage(
+          onIniciarSesion: () => setState(() => _verLogin = true),
+          onRegistrarse: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => const RegisterPage())),
+        );
 }
