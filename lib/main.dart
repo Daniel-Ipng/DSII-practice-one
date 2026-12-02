@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import 'features/shell/admin_shell.dart';
 import 'features/shell/estudiante_shell.dart';
 import 'features/auth/presentation/auth_providers.dart';
 import 'features/auth/presentation/login_page.dart';
+import 'features/asistencia/presentation/asistencia_providers.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,10 +40,11 @@ class AuthGate extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.watch(authControllerProvider);
+    ref.watch(syncServiceProvider);
     return auth.when(
       loading: () =>
           const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (_, __) => const LoginPage(),
+      error: (_, _) => const LoginPage(),
       data: (perfil) {
         if (perfil == null) return const LoginPage();
         return perfil.esAdmin ? const AdminShell() : const EstudianteShell();

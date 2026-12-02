@@ -2,21 +2,30 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/asistencia_repository.dart';
+import '../data/sync_service.dart';
 import '../domain/asistencia.dart';
 
 final asistenciaRepositoryProvider = Provider<AsistenciaRepository>(
   (ref) => AsistenciaRepository(Supabase.instance.client),
 );
 
-final misAsistenciasProvider =
-    FutureProvider.autoDispose<List<Asistencia>>((ref) {
+final syncServiceProvider = Provider<SyncService>((ref) {
+  final sync = SyncService(Supabase.instance.client);
+  sync.iniciar();
+  ref.onDispose(sync.detener);
+  return sync;
+});
+
+final misAsistenciasProvider = FutureProvider.autoDispose<List<Asistencia>>((
+  ref,
+) {
   return ref.read(asistenciaRepositoryProvider).misAsistencias();
 });
 
 final asistentesProvider = FutureProvider.autoDispose
     .family<List<Asistencia>, String>((ref, charlaId) {
-  return ref.read(asistenciaRepositoryProvider).porCharla(charlaId);
-});
+      return ref.read(asistenciaRepositoryProvider).porCharla(charlaId);
+    });
 
 final adminStatsProvider = FutureProvider.autoDispose<AdminStats>((ref) {
   return ref.read(asistenciaRepositoryProvider).stats();

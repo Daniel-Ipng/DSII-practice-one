@@ -33,8 +33,9 @@ class _EscanearQrPageState extends ConsumerState<EscanearQrPage> {
       _mensaje = null;
     });
     try {
-      final charla =
-          await ref.read(asistenciaRepositoryProvider).registrarPorQr(contenido);
+      final charla = await ref
+          .read(asistenciaRepositoryProvider)
+          .registrarPorQr(contenido);
       ref.invalidate(misAsistenciasProvider);
       _ok = true;
       _mensaje = 'Asistencia registrada: ${charla.titulo}';
@@ -64,11 +65,13 @@ class _EscanearQrPageState extends ConsumerState<EscanearQrPage> {
         content: TextField(controller: c, maxLines: 3),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancelar')),
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancelar'),
+          ),
           FilledButton(
-              onPressed: () => Navigator.pop(context, c.text),
-              child: const Text('Enviar')),
+            onPressed: () => Navigator.pop(context, c.text),
+            child: const Text('Enviar'),
+          ),
         ],
       ),
     );
@@ -86,7 +89,9 @@ class _EscanearQrPageState extends ConsumerState<EscanearQrPage> {
         actions: [
           if (kDebugMode)
             IconButton(
-                icon: const Icon(Icons.keyboard), onPressed: _pegarManual),
+              icon: const Icon(Icons.keyboard),
+              onPressed: _pegarManual,
+            ),
         ],
       ),
       body: Stack(
@@ -95,8 +100,9 @@ class _EscanearQrPageState extends ConsumerState<EscanearQrPage> {
           MobileScanner(
             controller: _controller,
             onDetect: (capture) {
-              final raw =
-                  capture.barcodes.isEmpty ? null : capture.barcodes.first.rawValue;
+              final raw = capture.barcodes.isEmpty
+                  ? null
+                  : capture.barcodes.first.rawValue;
               if (raw != null) _procesar(raw);
             },
           ),
@@ -121,28 +127,37 @@ class _EscanearQrPageState extends ConsumerState<EscanearQrPage> {
                       key: const ValueKey('hint'),
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                          color: Colors.black54,
-                          borderRadius: BorderRadius.circular(16)),
+                        color: Colors.black54,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                       child: const Text(
-                          'Apunta la cámara al QR de la charla',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.white)),
+                        'Apunta la cámara al QR de la charla',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.white),
+                      ),
                     )
                   : Container(
                       key: ValueKey(_mensaje),
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16)),
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                       child: Row(
                         children: [
-                          Icon(_ok ? Icons.check_circle : Icons.error,
-                              color: _ok ? AppColors.verde : AppColors.rojo),
+                          Icon(
+                            _ok ? Icons.check_circle : Icons.error,
+                            color: _ok ? AppColors.verde : AppColors.rojo,
+                          ),
                           const SizedBox(width: 10),
                           Expanded(
-                              child: Text(_mensaje!,
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w600))),
+                            child: Text(
+                              _mensaje!,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),

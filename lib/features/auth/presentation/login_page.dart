@@ -58,9 +58,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   InputDecoration _decoracion(String hint, IconData icono, {Widget? sufijo}) {
     OutlineInputBorder borde(Color c, double w) => OutlineInputBorder(
-          borderRadius: BorderRadius.circular(22),
-          borderSide: BorderSide(color: c, width: w),
-        );
+      borderRadius: BorderRadius.circular(22),
+      borderSide: BorderSide(color: c, width: w),
+    );
     return InputDecoration(
       hintText: hint,
       hintStyle: const TextStyle(color: _gris, fontSize: 17),
@@ -106,25 +106,29 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           Image.asset(
                             'assets/images/escudo_unsaac.png',
                             height: 130,
-                            errorBuilder: (_, __, ___) => const Icon(
-                                Icons.account_balance,
-                                size: 90,
-                                color: _azulOscuro),
+                            errorBuilder: (_, _, _) => const Icon(
+                              Icons.account_balance,
+                              size: 90,
+                              color: _azulOscuro,
+                            ),
                           ),
                           const SizedBox(height: 14),
                           RichText(
                             text: const TextSpan(
                               style: TextStyle(
-                                  fontSize: 40,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -1),
+                                fontSize: 40,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -1,
+                              ),
                               children: [
                                 TextSpan(
-                                    text: 'Asiste',
-                                    style: TextStyle(color: _azulOscuro)),
+                                  text: 'Asiste',
+                                  style: TextStyle(color: _azulOscuro),
+                                ),
                                 TextSpan(
-                                    text: 'UNSAAC',
-                                    style: TextStyle(color: _azulMarca)),
+                                  text: 'UNSAAC',
+                                  style: TextStyle(color: _azulMarca),
+                                ),
                               ],
                             ),
                           ),
@@ -135,19 +139,24 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           ),
                           const SizedBox(height: 10),
                           Container(
-                              width: 120,
-                              height: 1,
-                              color: const Color(0xFFE1E8F4)),
+                            width: 120,
+                            height: 1,
+                            color: const Color(0xFFE1E8F4),
+                          ),
                           const SizedBox(height: 18),
-                          const Icon(Icons.school,
-                              size: 56, color: _azulOscuro),
+                          const Icon(
+                            Icons.school,
+                            size: 56,
+                            color: _azulOscuro,
+                          ),
                           const SizedBox(height: 6),
                           const Text(
                             'Bienvenido',
                             style: TextStyle(
-                                fontSize: 32,
-                                fontWeight: FontWeight.w800,
-                                color: _azulOscuro),
+                              fontSize: 32,
+                              fontWeight: FontWeight.w800,
+                              color: _azulOscuro,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           const Text(
@@ -159,7 +168,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             controller: _usuario,
                             textInputAction: TextInputAction.next,
                             decoration: _decoracion(
-                                'Código Universitario', Icons.person_outline),
+                              'Código Universitario',
+                              Icons.person_outline,
+                            ),
                           ),
                           const SizedBox(height: 16),
                           TextField(
@@ -171,10 +182,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               Icons.lock_outline,
                               sufijo: IconButton(
                                 icon: Icon(
-                                    _oculto
-                                        ? Icons.visibility_off_outlined
-                                        : Icons.visibility_outlined,
-                                    color: _azulOscuro),
+                                  _oculto
+                                      ? Icons.visibility_off_outlined
+                                      : Icons.visibility_outlined,
+                                  color: _azulOscuro,
+                                ),
                                 onPressed: () =>
                                     setState(() => _oculto = !_oculto),
                               ),
@@ -189,23 +201,29 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               style: FilledButton.styleFrom(
                                 backgroundColor: _azulBoton,
                                 shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(30)),
+                                  borderRadius: BorderRadius.circular(30),
+                                ),
                               ),
                               icon: _cargando
                                   ? const SizedBox(
                                       height: 20,
                                       width: 20,
                                       child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: Colors.white))
-                                  : const Icon(Icons.login,
-                                      color: Colors.white),
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : const Icon(
+                                      Icons.login,
+                                      color: Colors.white,
+                                    ),
                               label: const Text(
                                 'Iniciar Sesión',
                                 style: TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white),
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                           ),
@@ -213,17 +231,23 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           Row(
                             children: [
                               const Expanded(
-                                  child: Divider(color: _bordeCampo)),
+                                child: Divider(color: _bordeCampo),
+                              ),
                               Padding(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 14),
-                                child: Text('o',
-                                    style: TextStyle(
-                                        fontSize: 18,
-                                        color: Colors.grey[600])),
+                                  horizontal: 14,
+                                ),
+                                child: Text(
+                                  'o',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    color: Colors.grey[600],
+                                  ),
+                                ),
                               ),
                               const Expanded(
-                                  child: Divider(color: _bordeCampo)),
+                                child: Divider(color: _bordeCampo),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 14),
@@ -234,22 +258,29 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               onPressed: () => Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                    builder: (_) => const RegisterPage()),
+                                  builder: (_) => const RegisterPage(),
+                                ),
                               ),
                               style: OutlinedButton.styleFrom(
                                 side: const BorderSide(
-                                    color: _azulMarca, width: 2),
+                                  color: _azulMarca,
+                                  width: 2,
+                                ),
                                 shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(30)),
+                                  borderRadius: BorderRadius.circular(30),
+                                ),
                               ),
-                              icon: const Icon(Icons.person_add_alt_1,
-                                  color: _azulMarca),
+                              icon: const Icon(
+                                Icons.person_add_alt_1,
+                                color: _azulMarca,
+                              ),
                               label: const Text(
                                 'Registrarse',
                                 style: TextStyle(
-                                    fontSize: 19,
-                                    fontWeight: FontWeight.w700,
-                                    color: _azulMarca),
+                                  fontSize: 19,
+                                  fontWeight: FontWeight.w700,
+                                  color: _azulMarca,
+                                ),
                               ),
                             ),
                           ),
@@ -284,8 +315,14 @@ class _OndasPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    Path onda(double xTop, double c1x, double c1y, double c2x, double c2y,
-        double yEnd) {
+    Path onda(
+      double xTop,
+      double c1x,
+      double c1y,
+      double c2x,
+      double c2y,
+      double yEnd,
+    ) {
       return Path()
         ..moveTo(0, 0)
         ..lineTo(w * xTop, 0)
@@ -293,12 +330,18 @@ class _OndasPainter extends CustomPainter {
         ..close();
     }
 
-    canvas.drawPath(onda(0.52, 0.42, 0.45, 0.16, 0.78, 1.0),
-        Paint()..color = const Color(0xFFD9E6F8));
-    canvas.drawPath(onda(0.42, 0.33, 0.40, 0.12, 0.62, 0.80),
-        Paint()..color = const Color(0xFF3F72B8));
-    canvas.drawPath(onda(0.36, 0.27, 0.30, 0.08, 0.45, 0.56),
-        Paint()..color = const Color(0xFF0A2F6E));
+    canvas.drawPath(
+      onda(0.52, 0.42, 0.45, 0.16, 0.78, 1.0),
+      Paint()..color = const Color(0xFFD9E6F8),
+    );
+    canvas.drawPath(
+      onda(0.42, 0.33, 0.40, 0.12, 0.62, 0.80),
+      Paint()..color = const Color(0xFF3F72B8),
+    );
+    canvas.drawPath(
+      onda(0.36, 0.27, 0.30, 0.08, 0.45, 0.56),
+      Paint()..color = const Color(0xFF0A2F6E),
+    );
   }
 
   @override

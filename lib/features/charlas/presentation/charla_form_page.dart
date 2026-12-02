@@ -13,7 +13,14 @@ class CharlaFormPage extends ConsumerStatefulWidget {
 }
 
 class _CharlaFormPageState extends ConsumerState<CharlaFormPage> {
-  static const _areasBase = ['IA', 'Software', 'Seguridad', 'Gráfica', 'Datos', 'Redes'];
+  static const _areasBase = [
+    'IA',
+    'Software',
+    'Seguridad',
+    'Gráfica',
+    'Datos',
+    'Redes',
+  ];
 
   late final TextEditingController _titulo;
   late final TextEditingController _ponente;
@@ -53,7 +60,8 @@ class _CharlaFormPageState extends ConsumerState<CharlaFormPage> {
   Future<void> _guardar() async {
     if (_titulo.text.trim().isEmpty || _ponente.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Título y ponente son obligatorios')));
+        const SnackBar(content: Text('Título y ponente son obligatorios')),
+      );
       return;
     }
     setState(() => _guardando = true);
@@ -100,15 +108,20 @@ class _CharlaFormPageState extends ConsumerState<CharlaFormPage> {
             TextField(
               controller: _titulo,
               decoration: const InputDecoration(
-                  labelText: 'Título', border: OutlineInputBorder()),
+                labelText: 'Título',
+                border: OutlineInputBorder(),
+              ),
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               initialValue: _area,
               decoration: const InputDecoration(
-                  labelText: 'Área', border: OutlineInputBorder()),
+                labelText: 'Área',
+                border: OutlineInputBorder(),
+              ),
               items: [
-                for (final a in areas) DropdownMenuItem(value: a, child: Text(a))
+                for (final a in areas)
+                  DropdownMenuItem(value: a, child: Text(a)),
               ],
               onChanged: (v) => setState(() => _area = v ?? _area),
             ),
@@ -116,7 +129,9 @@ class _CharlaFormPageState extends ConsumerState<CharlaFormPage> {
             TextField(
               controller: _ponente,
               decoration: const InputDecoration(
-                  labelText: 'Ponente', border: OutlineInputBorder()),
+                labelText: 'Ponente',
+                border: OutlineInputBorder(),
+              ),
             ),
             const SizedBox(height: 16),
             Row(
@@ -124,8 +139,7 @@ class _CharlaFormPageState extends ConsumerState<CharlaFormPage> {
                 Expanded(
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.event),
-                    label: Text(
-                        '${_fecha.day}/${_fecha.month}/${_fecha.year}'),
+                    label: Text('${_fecha.day}/${_fecha.month}/${_fecha.year}'),
                     onPressed: () async {
                       final d = await showDatePicker(
                         context: context,
@@ -144,7 +158,9 @@ class _CharlaFormPageState extends ConsumerState<CharlaFormPage> {
                     label: Text(_horaTexto),
                     onPressed: () async {
                       final t = await showTimePicker(
-                          context: context, initialTime: _hora);
+                        context: context,
+                        initialTime: _hora,
+                      );
                       if (t != null) setState(() => _hora = t);
                     },
                   ),
@@ -155,14 +171,20 @@ class _CharlaFormPageState extends ConsumerState<CharlaFormPage> {
             TextField(
               controller: _lugar,
               decoration: const InputDecoration(
-                  labelText: 'Lugar', border: OutlineInputBorder()),
+                labelText: 'Lugar',
+                border: OutlineInputBorder(),
+              ),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _horas,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: const InputDecoration(
-                  labelText: 'Horas que acredita', border: OutlineInputBorder()),
+                labelText: 'Horas que acredita',
+                border: OutlineInputBorder(),
+              ),
             ),
             const SizedBox(height: 24),
             SizedBox(
@@ -174,7 +196,8 @@ class _CharlaFormPageState extends ConsumerState<CharlaFormPage> {
                     ? const SizedBox(
                         height: 20,
                         width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2))
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
                     : const Text('Guardar'),
               ),
             ),

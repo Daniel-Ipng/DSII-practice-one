@@ -17,14 +17,22 @@ class AdminPanelPage extends ConsumerWidget {
     final charlas = ref.watch(charlasProvider).value ?? [];
     final n = DateTime.now();
     final hoy = DateTime(n.year, n.month, n.day);
-    final proximas = charlas.where((c) => !c.fecha.isBefore(hoy)).take(3).toList();
+    final proximas = charlas
+        .where((c) => !c.fecha.isBefore(hoy))
+        .take(3)
+        .toList();
 
     return Scaffold(
       backgroundColor: AppColors.fondo,
       appBar: AppBar(
         backgroundColor: AppColors.fondo,
-        title: const Text('Panel Principal',
-            style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.azulOscuro)),
+        title: const Text(
+          'Panel Principal',
+          style: TextStyle(
+            fontWeight: FontWeight.w800,
+            color: AppColors.azulOscuro,
+          ),
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
@@ -49,35 +57,43 @@ class AdminPanelPage extends ConsumerWidget {
               childAspectRatio: 1.25,
               children: [
                 StatCard(
-                    icono: Icons.event,
-                    color: AppColors.azulMarca,
-                    etiqueta: 'Total Charlas',
-                    valor: '${stats?.totalCharlas ?? '-'}'),
+                  icono: Icons.event,
+                  color: AppColors.azulMarca,
+                  etiqueta: 'Total Charlas',
+                  valor: '${stats?.totalCharlas ?? '-'}',
+                ),
                 StatCard(
-                    icono: Icons.groups,
-                    color: AppColors.verde,
-                    etiqueta: 'Total Estudiantes',
-                    valor: '${stats?.totalEstudiantes ?? '-'}'),
+                  icono: Icons.groups,
+                  color: AppColors.verde,
+                  etiqueta: 'Total Estudiantes',
+                  valor: '${stats?.totalEstudiantes ?? '-'}',
+                ),
                 StatCard(
-                    icono: Icons.fact_check,
-                    color: const Color(0xFF6C4DD6),
-                    etiqueta: 'Asistencias Registradas',
-                    valor: '${stats?.totalAsistencias ?? '-'}'),
+                  icono: Icons.fact_check,
+                  color: const Color(0xFF6C4DD6),
+                  etiqueta: 'Asistencias Registradas',
+                  valor: '${stats?.totalAsistencias ?? '-'}',
+                ),
                 StatCard(
-                    icono: Icons.upcoming,
-                    color: AppColors.naranja,
-                    etiqueta: 'Próximas Charlas',
-                    valor: '${stats?.proximas ?? '-'}'),
+                  icono: Icons.upcoming,
+                  color: AppColors.naranja,
+                  etiqueta: 'Próximas Charlas',
+                  valor: '${stats?.proximas ?? '-'}',
+                ),
               ],
             ),
             const SizedBox(height: 20),
             Row(
               children: [
-                const Text('Próximas charlas',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                const Text(
+                  'Próximas charlas',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                ),
                 const Spacer(),
                 TextButton(
-                    onPressed: () => onIrA(1), child: const Text('Ver todas')),
+                  onPressed: () => onIrA(1),
+                  child: const Text('Ver todas'),
+                ),
               ],
             ),
             if (proximas.isEmpty)
@@ -85,7 +101,8 @@ class AdminPanelPage extends ConsumerWidget {
                 padding: EdgeInsets.all(16),
                 child: Text('No hay charlas programadas'),
               ),
-            for (final c in proximas) CharlaTile(charla: c, onTap: () => onIrA(1)),
+            for (final c in proximas)
+              CharlaTile(charla: c, onTap: () => onIrA(1)),
           ],
         ),
       ),

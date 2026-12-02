@@ -51,7 +51,11 @@ class CatalogoPage extends ConsumerWidget {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               children: [
-                _chipArea('Todas', filtros.area == null, () => ctrl.setArea(null)),
+                _chipArea(
+                  'Todas',
+                  filtros.area == null,
+                  () => ctrl.setArea(null),
+                ),
                 for (final a in areas)
                   _chipArea(a, filtros.area == a, () => ctrl.setArea(a)),
               ],
@@ -67,9 +71,11 @@ class CatalogoPage extends ConsumerWidget {
                   padding: const EdgeInsets.only(right: 8),
                   child: InputChip(
                     avatar: const Icon(Icons.event, size: 18),
-                    label: Text(filtros.fecha == null
-                        ? 'Fecha'
-                        : '${filtros.fecha!.day}/${filtros.fecha!.month}/${filtros.fecha!.year}'),
+                    label: Text(
+                      filtros.fecha == null
+                          ? 'Fecha'
+                          : '${filtros.fecha!.day}/${filtros.fecha!.month}/${filtros.fecha!.year}',
+                    ),
                     selected: filtros.fecha != null,
                     onPressed: () async {
                       final d = await showDatePicker(
@@ -80,8 +86,9 @@ class CatalogoPage extends ConsumerWidget {
                       );
                       if (d != null) ctrl.setFecha(d);
                     },
-                    onDeleted:
-                        filtros.fecha == null ? null : () => ctrl.setFecha(null),
+                    onDeleted: filtros.fecha == null
+                        ? null
+                        : () => ctrl.setFecha(null),
                   ),
                 ),
                 InputChip(
@@ -104,8 +111,9 @@ class CatalogoPage extends ConsumerWidget {
                     );
                     if (p != null) ctrl.setPonente(p);
                   },
-                  onDeleted:
-                      filtros.ponente == null ? null : () => ctrl.setPonente(null),
+                  onDeleted: filtros.ponente == null
+                      ? null
+                      : () => ctrl.setPonente(null),
                 ),
               ],
             ),
@@ -129,10 +137,12 @@ class CatalogoPage extends ConsumerWidget {
               data: (lista) => RefreshIndicator(
                 onRefresh: () => ref.read(charlasProvider.notifier).recargar(),
                 child: lista.isEmpty
-                    ? ListView(children: const [
-                        SizedBox(height: 120),
-                        Center(child: Text('No hay charlas para mostrar')),
-                      ])
+                    ? ListView(
+                        children: const [
+                          SizedBox(height: 120),
+                          Center(child: Text('No hay charlas para mostrar')),
+                        ],
+                      )
                     : ListView.builder(
                         padding: const EdgeInsets.all(16),
                         itemCount: lista.length,
@@ -147,13 +157,13 @@ class CatalogoPage extends ConsumerWidget {
   }
 
   Widget _chipArea(String texto, bool activo, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.only(right: 8),
-        child: ChoiceChip(
-          label: Text(texto),
-          selected: activo,
-          onSelected: (_) => onTap(),
-        ),
-      );
+    padding: const EdgeInsets.only(right: 8),
+    child: ChoiceChip(
+      label: Text(texto),
+      selected: activo,
+      onSelected: (_) => onTap(),
+    ),
+  );
 }
 
 class _CharlaCard extends StatelessWidget {
@@ -177,17 +187,23 @@ class _CharlaCard extends StatelessWidget {
                   visualDensity: VisualDensity.compact,
                 ),
                 const Spacer(),
-                Text('${charla.horas.toStringAsFixed(charla.horas % 1 == 0 ? 0 : 1)} h',
-                    style: t.textTheme.labelLarge),
+                Text(
+                  '${charla.horas.toStringAsFixed(charla.horas % 1 == 0 ? 0 : 1)} h',
+                  style: t.textTheme.labelLarge,
+                ),
               ],
             ),
-            Text(charla.titulo,
-                style: t.textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w700)),
+            Text(
+              charla.titulo,
+              style: t.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
             const SizedBox(height: 6),
             _linea(Icons.person_outline, charla.ponente),
             _linea(Icons.event, '${charla.fechaCorta} • ${charla.hora}'),
-            if (charla.lugar != null) _linea(Icons.place_outlined, charla.lugar!),
+            if (charla.lugar != null)
+              _linea(Icons.place_outlined, charla.lugar!),
           ],
         ),
       ),
@@ -195,11 +211,13 @@ class _CharlaCard extends StatelessWidget {
   }
 
   Widget _linea(IconData i, String s) => Padding(
-        padding: const EdgeInsets.only(top: 2),
-        child: Row(children: [
-          Icon(i, size: 16),
-          const SizedBox(width: 6),
-          Expanded(child: Text(s)),
-        ]),
-      );
+    padding: const EdgeInsets.only(top: 2),
+    child: Row(
+      children: [
+        Icon(i, size: 16),
+        const SizedBox(width: 6),
+        Expanded(child: Text(s)),
+      ],
+    ),
+  );
 }

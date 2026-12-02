@@ -46,5 +46,6 @@ class AuthController extends AsyncNotifier<Perfil?> {
   }
 }
 
-final authControllerProvider =
-    AsyncNotifierProvider<AuthController, Perfil?>(AuthController.new);
+final authControllerProvider = AsyncNotifierProvider<AuthController, Perfil?>(
+  AuthController.new,
+);

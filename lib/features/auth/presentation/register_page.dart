@@ -37,8 +37,12 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   }
 
   Future<void> _registrar() async {
-    if ([_codigo, _nombres, _apellidos, _password]
-        .any((c) => c.text.trim().isEmpty)) {
+    if ([
+      _codigo,
+      _nombres,
+      _apellidos,
+      _password,
+    ].any((c) => c.text.trim().isEmpty)) {
       _mensaje('Completa todos los campos');
       return;
     }
@@ -48,7 +52,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     }
     setState(() => _cargando = true);
     try {
-      await ref.read(authControllerProvider.notifier).registrar(
+      await ref
+          .read(authControllerProvider.notifier)
+          .registrar(
             codigo: _codigo.text,
             nombres: _nombres.text,
             apellidos: _apellidos.text,
@@ -80,9 +86,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     TextInputType? teclado,
   }) {
     OutlineInputBorder borde(Color c, double w) => OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide(color: c, width: w),
-        );
+      borderRadius: BorderRadius.circular(18),
+      borderSide: BorderSide(color: c, width: w),
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: TextField(
@@ -167,8 +173,10 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                               onTap: () => Navigator.pop(context),
                               child: const Padding(
                                 padding: EdgeInsets.all(10),
-                                child: Icon(Icons.arrow_back,
-                                    color: _azulOscuro),
+                                child: Icon(
+                                  Icons.arrow_back,
+                                  color: _azulOscuro,
+                                ),
                               ),
                             ),
                           ),
@@ -176,14 +184,14 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                           Image.asset(
                             'assets/images/escudo_unsaac.png',
                             height: 56,
-                            errorBuilder: (_, __, ___) => const Icon(
-                                Icons.account_balance,
-                                size: 48,
-                                color: _azulOscuro),
+                            errorBuilder: (_, _, _) => const Icon(
+                              Icons.account_balance,
+                              size: 48,
+                              color: _azulOscuro,
+                            ),
                           ),
                           const SizedBox(width: 10),
-                          Container(
-                              width: 1.5, height: 44, color: _azulOscuro),
+                          Container(width: 1.5, height: 44, color: _azulOscuro),
                           const SizedBox(width: 10),
                           Flexible(
                             child: Column(
@@ -192,25 +200,28 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                                 RichText(
                                   text: const TextSpan(
                                     style: TextStyle(
-                                        fontSize: 22,
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: -0.5),
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -0.5,
+                                    ),
                                     children: [
                                       TextSpan(
-                                          text: 'Asiste',
-                                          style:
-                                              TextStyle(color: _azulOscuro)),
+                                        text: 'Asiste',
+                                        style: TextStyle(color: _azulOscuro),
+                                      ),
                                       TextSpan(
-                                          text: 'UNSAAC',
-                                          style:
-                                              TextStyle(color: _azulMarca)),
+                                        text: 'UNSAAC',
+                                        style: TextStyle(color: _azulMarca),
+                                      ),
                                     ],
                                   ),
                                 ),
                                 const Text(
                                   'Control de Asistencia a Charlas',
                                   style: TextStyle(
-                                      fontSize: 11.5, color: _gris),
+                                    fontSize: 11.5,
+                                    color: _gris,
+                                  ),
                                 ),
                               ],
                             ),
@@ -229,16 +240,16 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                                 Text(
                                   'Crear cuenta',
                                   style: TextStyle(
-                                      fontSize: 34,
-                                      fontWeight: FontWeight.w800,
-                                      color: _azulOscuro,
-                                      letterSpacing: -0.5),
+                                    fontSize: 34,
+                                    fontWeight: FontWeight.w800,
+                                    color: _azulOscuro,
+                                    letterSpacing: -0.5,
+                                  ),
                                 ),
                                 SizedBox(height: 4),
                                 Text(
                                   'Completa tus datos para continuar',
-                                  style:
-                                      TextStyle(fontSize: 15, color: _gris),
+                                  style: TextStyle(fontSize: 15, color: _gris),
                                 ),
                               ],
                             ),
@@ -250,8 +261,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                               color: _circuloIcono,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.school,
-                                size: 48, color: _azulBoton),
+                            child: const Icon(
+                              Icons.school,
+                              size: 48,
+                              color: _azulBoton,
+                            ),
                           ),
                         ],
                       ),
@@ -305,24 +319,29 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                                 style: FilledButton.styleFrom(
                                   backgroundColor: _azulBoton,
                                   shape: RoundedRectangleBorder(
-                                      borderRadius:
-                                          BorderRadius.circular(30)),
+                                    borderRadius: BorderRadius.circular(30),
+                                  ),
                                 ),
                                 icon: _cargando
                                     ? const SizedBox(
                                         height: 20,
                                         width: 20,
                                         child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: Colors.white))
-                                    : const Icon(Icons.person_add_alt_1,
-                                        color: Colors.white),
+                                          strokeWidth: 2,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : const Icon(
+                                        Icons.person_add_alt_1,
+                                        color: Colors.white,
+                                      ),
                                 label: const Text(
                                   'Registrarse',
                                   style: TextStyle(
-                                      fontSize: 19,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white),
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
                                 ),
                               ),
                             ),
@@ -337,9 +356,10 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                           const Expanded(child: Divider(color: _bordeCampo)),
                           const Padding(
                             padding: EdgeInsets.symmetric(horizontal: 12),
-                            child: Text('¿Ya tienes una cuenta?',
-                                style:
-                                    TextStyle(fontSize: 14, color: _gris)),
+                            child: Text(
+                              '¿Ya tienes una cuenta?',
+                              style: TextStyle(fontSize: 14, color: _gris),
+                            ),
                           ),
                           const Expanded(child: Divider(color: _bordeCampo)),
                         ],
@@ -350,9 +370,10 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                           child: const Text(
                             'Inicia sesión',
                             style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w700,
-                                color: _azulMarca),
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: _azulMarca,
+                            ),
                           ),
                         ),
                       ),
@@ -375,8 +396,14 @@ class _OndasPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    Path onda(double xTop, double c1x, double c1y, double c2x, double c2y,
-        double yEnd) {
+    Path onda(
+      double xTop,
+      double c1x,
+      double c1y,
+      double c2x,
+      double c2y,
+      double yEnd,
+    ) {
       return Path()
         ..moveTo(w, 0)
         ..lineTo(w - w * xTop, 0)
@@ -384,12 +411,18 @@ class _OndasPainter extends CustomPainter {
         ..close();
     }
 
-    canvas.drawPath(onda(0.55, 0.45, 0.40, 0.18, 0.75, 1.0),
-        Paint()..color = const Color(0xFFDCE8FA));
-    canvas.drawPath(onda(0.42, 0.34, 0.36, 0.12, 0.58, 0.78),
-        Paint()..color = const Color(0xFF3F72B8));
-    canvas.drawPath(onda(0.32, 0.25, 0.28, 0.08, 0.42, 0.52),
-        Paint()..color = const Color(0xFF0A2F6E));
+    canvas.drawPath(
+      onda(0.55, 0.45, 0.40, 0.18, 0.75, 1.0),
+      Paint()..color = const Color(0xFFDCE8FA),
+    );
+    canvas.drawPath(
+      onda(0.42, 0.34, 0.36, 0.12, 0.58, 0.78),
+      Paint()..color = const Color(0xFF3F72B8),
+    );
+    canvas.drawPath(
+      onda(0.32, 0.25, 0.28, 0.08, 0.42, 0.52),
+      Paint()..color = const Color(0xFF0A2F6E),
+    );
   }
 
   @override

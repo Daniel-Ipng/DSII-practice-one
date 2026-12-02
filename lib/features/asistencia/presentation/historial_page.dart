@@ -16,15 +16,21 @@ class HistorialPage extends ConsumerWidget {
       backgroundColor: AppColors.fondo,
       appBar: AppBar(
         backgroundColor: AppColors.fondo,
-        title: const Text('Mi Historial',
-            style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.azulOscuro)),
+        title: const Text(
+          'Mi Historial',
+          style: TextStyle(
+            fontWeight: FontWeight.w800,
+            color: AppColors.azulOscuro,
+          ),
+        ),
       ),
       body: asist.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
           child: TextButton(
-              onPressed: () => ref.invalidate(misAsistenciasProvider),
-              child: const Text('Error al cargar. Reintentar')),
+            onPressed: () => ref.invalidate(misAsistenciasProvider),
+            child: const Text('Error al cargar. Reintentar'),
+          ),
         ),
         data: (lista) {
           final horas = lista
@@ -38,21 +44,30 @@ class HistorialPage extends ConsumerWidget {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                      color: AppColors.azulMarca.withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(18)),
+                    color: AppColors.azulMarca.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
                   child: Row(
                     children: [
-                      const Icon(Icons.emoji_events,
-                          color: AppColors.azulMarca, size: 36),
+                      const Icon(
+                        Icons.emoji_events,
+                        color: AppColors.azulMarca,
+                        size: 36,
+                      ),
                       const SizedBox(width: 12),
-                      const Text('Total de horas',
-                          style: TextStyle(color: AppColors.gris)),
+                      const Text(
+                        'Total de horas',
+                        style: TextStyle(color: AppColors.gris),
+                      ),
                       const Spacer(),
-                      Text('${horas % 1 == 0 ? horas.toInt() : horas} h',
-                          style: const TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.azulOscuro)),
+                      Text(
+                        '${horas % 1 == 0 ? horas.toInt() : horas} h',
+                        style: const TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.azulOscuro,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -68,13 +83,17 @@ class HistorialPage extends ConsumerWidget {
                     color: Colors.white,
                     margin: const EdgeInsets.only(bottom: 10),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16)),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                     child: ListTile(
                       leading: AreaAvatar(area: a.charla?.area ?? ''),
-                      title: Text(a.charla?.titulo ?? 'Charla',
-                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      title: Text(
+                        a.charla?.titulo ?? 'Charla',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
                       subtitle: Text(
-                          '${a.charla?.fechaCorta ?? ''} • ${a.metodo == 'qr' ? 'QR' : 'Comprobante'}'),
+                        '${a.charla?.fechaCorta ?? ''} • ${a.metodo == 'qr' ? 'QR' : 'Comprobante'}',
+                      ),
                       trailing: EstadoBadge(a.estado),
                     ),
                   ),

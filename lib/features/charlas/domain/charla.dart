@@ -1,6 +1,16 @@
 const _meses = [
-  'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
-  'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'
+  'Ene',
+  'Feb',
+  'Mar',
+  'Abr',
+  'May',
+  'Jun',
+  'Jul',
+  'Ago',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dic',
 ];
 
 class Charla {
@@ -49,15 +59,16 @@ class Charla {
       '${fecha.month.toString().padLeft(2, '0')}-'
       '${fecha.day.toString().padLeft(2, '0')}';
 
-  String get fechaCorta => '${fecha.day} ${_meses[fecha.month - 1]} ${fecha.year}';
+  String get fechaCorta =>
+      '${fecha.day} ${_meses[fecha.month - 1]} ${fecha.year}';
 
   Map<String, dynamic> toInsert() => {
-        'titulo': titulo,
-        'area': area,
-        'ponente': ponente,
-        'fecha': fechaIso,
-        'hora': hora,
-        'lugar': lugar,
-        'horas': horas,
-      };
+    'titulo': titulo,
+    'area': area,
+    'ponente': ponente,
+    'fecha': fechaIso,
+    'hora': hora,
+    'lugar': lugar,
+    'horas': horas,
+  };
 }

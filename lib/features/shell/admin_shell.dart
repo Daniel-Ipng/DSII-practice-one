@@ -31,10 +31,25 @@ class _AdminShellState extends State<AdminShell> {
         selectedIndex: _i,
         onDestinationSelected: (i) => setState(() => _i = i),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.dashboard_outlined), selectedIcon: Icon(Icons.dashboard), label: 'Panel'),
-          NavigationDestination(icon: Icon(Icons.event_outlined), selectedIcon: Icon(Icons.event), label: 'Charlas'),
-          NavigationDestination(icon: Icon(Icons.qr_code_2), label: 'Generar QR'),
-          NavigationDestination(icon: Icon(Icons.groups_outlined), selectedIcon: Icon(Icons.groups), label: 'Asistentes'),
+          NavigationDestination(
+            icon: Icon(Icons.dashboard_outlined),
+            selectedIcon: Icon(Icons.dashboard),
+            label: 'Panel',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.event_outlined),
+            selectedIcon: Icon(Icons.event),
+            label: 'Charlas',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.qr_code_2),
+            label: 'Generar QR',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.groups_outlined),
+            selectedIcon: Icon(Icons.groups),
+            label: 'Asistentes',
+          ),
         ],
       ),
     );

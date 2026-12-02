@@ -55,15 +55,17 @@ class _GenerarQrPageState extends ConsumerState<GenerarQrPage> {
                   initialValue: _id,
                   isExpanded: true,
                   decoration: const InputDecoration(
-                      labelText: 'Charla',
-                      filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder()),
+                    labelText: 'Charla',
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(),
+                  ),
                   items: [
                     for (final c in lista)
                       DropdownMenuItem(
-                          value: c.id,
-                          child: Text(c.titulo, overflow: TextOverflow.ellipsis)),
+                        value: c.id,
+                        child: Text(c.titulo, overflow: TextOverflow.ellipsis),
+                      ),
                   ],
                   onChanged: (v) => setState(() => _id = v),
                 ),
@@ -72,16 +74,23 @@ class _GenerarQrPageState extends ConsumerState<GenerarQrPage> {
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20)),
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
                     child: Column(
                       children: [
-                        Text(charla.titulo,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                                fontSize: 18, fontWeight: FontWeight.w800)),
-                        Text('${charla.fechaCorta} • ${charla.hora}',
-                            style: const TextStyle(color: AppColors.gris)),
+                        Text(
+                          charla.titulo,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          '${charla.fechaCorta} • ${charla.hora}',
+                          style: const TextStyle(color: AppColors.gris),
+                        ),
                         const SizedBox(height: 16),
                         if (charla.qrActivo && charla.qrToken != null) ...[
                           QrImageView(
@@ -92,28 +101,39 @@ class _GenerarQrPageState extends ConsumerState<GenerarQrPage> {
                           const SizedBox(height: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 6),
+                              horizontal: 14,
+                              vertical: 6,
+                            ),
                             decoration: BoxDecoration(
-                                color: AppColors.verde.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(20)),
+                              color: AppColors.verde.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
                             child: const Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.check_circle,
-                                    color: AppColors.verde, size: 18),
+                                Icon(
+                                  Icons.check_circle,
+                                  color: AppColors.verde,
+                                  size: 18,
+                                ),
                                 SizedBox(width: 6),
-                                Text('QR Activo',
-                                    style: TextStyle(
-                                        color: AppColors.verde,
-                                        fontWeight: FontWeight.w700)),
+                                Text(
+                                  'QR Activo',
+                                  style: TextStyle(
+                                    color: AppColors.verde,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
                         ] else
                           const Padding(
                             padding: EdgeInsets.symmetric(vertical: 40),
-                            child: Text('El QR está desactivado',
-                                style: TextStyle(color: AppColors.gris)),
+                            child: Text(
+                              'El QR está desactivado',
+                              style: TextStyle(color: AppColors.gris),
+                            ),
                           ),
                         const SizedBox(height: 16),
                         SizedBox(
@@ -121,15 +141,16 @@ class _GenerarQrPageState extends ConsumerState<GenerarQrPage> {
                           height: 50,
                           child: FilledButton(
                             style: FilledButton.styleFrom(
-                                backgroundColor: charla.qrActivo
-                                    ? AppColors.rojo
-                                    : AppColors.azulOscuro),
+                              backgroundColor: charla.qrActivo
+                                  ? AppColors.rojo
+                                  : AppColors.azulOscuro,
+                            ),
                             onPressed: _trabajando
                                 ? null
                                 : () => _toggle(charla.id, !charla.qrActivo),
-                            child: Text(charla.qrActivo
-                                ? 'Desactivar QR'
-                                : 'Activar QR'),
+                            child: Text(
+                              charla.qrActivo ? 'Desactivar QR' : 'Activar QR',
+                            ),
                           ),
                         ),
                       ],

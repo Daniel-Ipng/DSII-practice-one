@@ -27,18 +27,22 @@ class CsvParser {
         final area = celda(f, 'area');
         final ponente = celda(f, 'ponente');
         if (titulo.isEmpty || area.isEmpty || ponente.isEmpty) {
-          throw const FormatException('titulo, area y ponente son obligatorios');
+          throw const FormatException(
+            'titulo, area y ponente son obligatorios',
+          );
         }
         final lugar = celda(f, 'lugar');
-        charlas.add(Charla(
-          titulo: titulo,
-          area: area,
-          ponente: ponente,
-          fecha: _fecha(celda(f, 'fecha')),
-          hora: _hora(celda(f, 'hora')),
-          lugar: lugar.isEmpty ? null : lugar,
-          horas: double.tryParse(celda(f, 'horas').replaceAll(',', '.')) ?? 1,
-        ));
+        charlas.add(
+          Charla(
+            titulo: titulo,
+            area: area,
+            ponente: ponente,
+            fecha: _fecha(celda(f, 'fecha')),
+            hora: _hora(celda(f, 'hora')),
+            lugar: lugar.isEmpty ? null : lugar,
+            horas: double.tryParse(celda(f, 'horas').replaceAll(',', '.')) ?? 1,
+          ),
+        );
       } on FormatException catch (e) {
         throw FormatException('Fila ${i + 1}: ${e.message}');
       }
@@ -49,11 +53,19 @@ class CsvParser {
   static DateTime _fecha(String s) {
     final iso = RegExp(r'^(\d{4})-(\d{1,2})-(\d{1,2})$').firstMatch(s);
     if (iso != null) {
-      return DateTime(int.parse(iso[1]!), int.parse(iso[2]!), int.parse(iso[3]!));
+      return DateTime(
+        int.parse(iso[1]!),
+        int.parse(iso[2]!),
+        int.parse(iso[3]!),
+      );
     }
     final dmy = RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})$').firstMatch(s);
     if (dmy != null) {
-      return DateTime(int.parse(dmy[3]!), int.parse(dmy[2]!), int.parse(dmy[1]!));
+      return DateTime(
+        int.parse(dmy[3]!),
+        int.parse(dmy[2]!),
+        int.parse(dmy[1]!),
+      );
     }
     throw FormatException('fecha inválida "$s" (usa AAAA-MM-DD)');
   }

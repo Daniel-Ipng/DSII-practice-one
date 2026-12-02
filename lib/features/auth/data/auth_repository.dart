@@ -20,8 +20,10 @@ class AuthRepository {
   }
 
   Future<Perfil> login(String usuario, String password) async {
-    final res = await _db.auth
-        .signInWithPassword(email: _email(usuario), password: password);
+    final res = await _db.auth.signInWithPassword(
+      email: _email(usuario),
+      password: password,
+    );
     return _perfil(res.user!.id);
   }
 

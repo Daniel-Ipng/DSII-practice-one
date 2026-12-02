@@ -60,9 +60,14 @@ class EstadoBadge extends StatelessWidget {
         color: color.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(texto,
-          style: TextStyle(
-              color: color, fontSize: 12, fontWeight: FontWeight.w700)),
+      child: Text(
+        texto,
+        style: TextStyle(
+          color: color,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
     );
   }
 }
@@ -71,7 +76,12 @@ class CharlaTile extends StatelessWidget {
   final Charla charla;
   final Widget? trailing;
   final VoidCallback? onTap;
-  const CharlaTile({super.key, required this.charla, this.trailing, this.onTap});
+  const CharlaTile({
+    super.key,
+    required this.charla,
+    this.trailing,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -93,24 +103,38 @@ class CharlaTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(charla.titulo,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 15)),
+                    Text(
+                      charla.titulo,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    Row(children: [
-                      const Icon(Icons.event,
-                          size: 14, color: AppColors.gris),
-                      const SizedBox(width: 4),
-                      Text('${charla.fechaCorta} • ${charla.hora}',
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.event,
+                          size: 14,
+                          color: AppColors.gris,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${charla.fechaCorta} • ${charla.hora}',
                           style: const TextStyle(
-                              fontSize: 12.5, color: AppColors.gris)),
-                    ]),
+                            fontSize: 12.5,
+                            color: AppColors.gris,
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
-              trailing ?? const Icon(Icons.chevron_right, color: AppColors.gris),
+              trailing ??
+                  const Icon(Icons.chevron_right, color: AppColors.gris),
             ],
           ),
         ),
@@ -145,15 +169,20 @@ class StatCard extends StatelessWidget {
         children: [
           Icon(icono, color: color, size: 30),
           const SizedBox(height: 6),
-          Text(etiqueta,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 12, color: AppColors.gris)),
+          Text(
+            etiqueta,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 12, color: AppColors.gris),
+          ),
           const SizedBox(height: 2),
-          Text(valor,
-              style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.azulOscuro)),
+          Text(
+            valor,
+            style: const TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              color: AppColors.azulOscuro,
+            ),
+          ),
         ],
       ),
     );

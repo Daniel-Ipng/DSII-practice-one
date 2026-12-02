@@ -1,8 +1,11 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../core/db/local_database.dart';
+import '../../../core/network/connectivity_service.dart';
 import '../../charlas/domain/charla.dart';
 import '../domain/asistencia.dart';
 
@@ -12,12 +15,29 @@ class AsistenciaRepository {
 
   Future<List<Asistencia>> misAsistencias() async {
     final uid = _db.auth.currentUser!.id;
-    final data = await _db
-        .from('asistencias')
-        .select('*, charlas(*)')
-        .eq('estudiante_id', uid)
-        .order('registrada_en', ascending: false);
-    return data.map<Asistencia>((m) => Asistencia.fromMap(m)).toList();
+    try {
+      final data = await _db
+          .from('asistencias')
+          .select('*, charlas(*)')
+          .eq('estudiante_id', uid)
+          .order('registrada_en', ascending: false);
+      await LocalDatabase.instance.limpiarAsistenciasCache();
+      for (final m in data) {
+        await LocalDatabase.instance.guardarAsistencia(
+          m['id'] as String,
+          jsonEncode(m),
+        );
+      }
+      return data.map<Asistencia>((m) => Asistencia.fromMap(m)).toList();
+    } catch (_) {
+      final cache = await LocalDatabase.instance.asistenciasCache();
+      return cache
+          .map(
+            (json) =>
+                Asistencia.fromMap(jsonDecode(json) as Map<String, dynamic>),
+          )
+          .toList();
+    }
   }
 
   Future<List<Asistencia>> porCharla(String charlaId) async {
@@ -34,10 +54,13 @@ class AsistenciaRepository {
   }
 
   Future<void> setQr(String charlaId, bool activo) async {
-    await _db.from('charlas').update({
-      'qr_activo': activo,
-      if (activo) 'qr_token': const Uuid().v4(),
-    }).eq('id', charlaId);
+    await _db
+        .from('charlas')
+        .update({
+          'qr_activo': activo,
+          if (activo) 'qr_token': const Uuid().v4(),
+        })
+        .eq('id', charlaId);
   }
 
   static String contenidoQr(Charla c) =>
@@ -55,11 +78,44 @@ class AsistenciaRepository {
       throw const AsistenciaException('Este código QR no es de AsisteUNSAAC');
     }
 
-    final m = await _db.from('charlas').select().eq('id', id).maybeSingle();
-    if (m == null) throw const AsistenciaException('La charla no existe');
-    final charla = Charla.fromMap(m);
+    Charla? charla;
+    try {
+      final m = await _db.from('charlas').select().eq('id', id).maybeSingle();
+      if (m != null) charla = Charla.fromMap(m);
+    } catch (_) {
+      final cache = await LocalDatabase.instance.charlasCache();
+      final json = cache[id];
+      if (json != null) {
+        charla = Charla.fromMap(jsonDecode(json) as Map<String, dynamic>);
+      }
+    }
+    if (charla == null) {
+      final cache = await LocalDatabase.instance.charlasCache();
+      final json = cache[id];
+      if (json != null) {
+        charla = Charla.fromMap(jsonDecode(json) as Map<String, dynamic>);
+      }
+    }
+    if (charla == null) throw const AsistenciaException('La charla no existe');
     if (!charla.qrActivo || charla.qrToken != token) {
       throw const AsistenciaException('Este QR ya no está activo');
+    }
+
+    if (!await ConnectivityService.instance.hayConexion) {
+      await LocalDatabase.instance.encolar({
+        'id': const Uuid().v4(),
+        'tipo': 'qr',
+        'charla_id': charla.id,
+        'estudiante_id': _db.auth.currentUser!.id,
+        'registrada_en': DateTime.now().toUtc().toIso8601String(),
+        'archivo_bytes': null,
+        'archivo_nombre': null,
+        'archivo_mime': null,
+        'intentos': 0,
+      });
+      throw const AsistenciaException(
+        'Sin conexión: asistencia guardada y se sincronizará automáticamente',
+      );
     }
 
     try {
@@ -73,7 +129,83 @@ class AsistenciaRepository {
     } on PostgrestException catch (e) {
       if (e.code == '23505') {
         throw const AsistenciaException(
-            'Ya registraste tu asistencia en esta charla');
+          'Ya registraste tu asistencia en esta charla',
+        );
+      }
+      rethrow;
+    }
+    return charla;
+  }
+
+  Future<Charla> registrarComprobante({
+    required String charlaId,
+    required List<int> bytes,
+    required String nombre,
+    required String mimeType,
+  }) async {
+    final uid = _db.auth.currentUser!.id;
+    Charla? charla;
+    try {
+      final charlaData = await _db
+          .from('charlas')
+          .select()
+          .eq('id', charlaId)
+          .maybeSingle();
+      if (charlaData != null) charla = Charla.fromMap(charlaData);
+    } catch (_) {}
+    if (charla == null) {
+      final cache = await LocalDatabase.instance.charlasCache();
+      final json = cache[charlaId];
+      if (json != null) {
+        charla = Charla.fromMap(jsonDecode(json) as Map<String, dynamic>);
+      }
+    }
+    if (charla == null) {
+      throw const AsistenciaException('La charla no existe');
+    }
+
+    if (!await ConnectivityService.instance.hayConexion) {
+      await LocalDatabase.instance.encolar({
+        'id': const Uuid().v4(),
+        'tipo': 'comprobante',
+        'charla_id': charlaId,
+        'estudiante_id': uid,
+        'registrada_en': DateTime.now().toUtc().toIso8601String(),
+        'archivo_bytes': bytes,
+        'archivo_nombre': nombre,
+        'archivo_mime': mimeType,
+        'intentos': 0,
+      });
+      throw const AsistenciaException(
+        'Sin conexión: comprobante guardado y se sincronizará automáticamente',
+      );
+    }
+
+    final safeName = nombre.replaceAll(RegExp(r'[^a-zA-Z0-9_.-]'), '_');
+    final path =
+        '$uid/$charlaId/${DateTime.now().millisecondsSinceEpoch}_$safeName';
+    await _db.storage
+        .from('comprobantes')
+        .uploadBinary(
+          path,
+          Uint8List.fromList(bytes),
+          fileOptions: FileOptions(contentType: mimeType, upsert: false),
+        );
+    final url = _db.storage.from('comprobantes').getPublicUrl(path);
+    try {
+      await _db.from('asistencias').insert({
+        'charla_id': charlaId,
+        'estudiante_id': uid,
+        'metodo': 'comprobante',
+        'estado': 'pendiente',
+        'comprobante_url': url,
+        'registrada_en': DateTime.now().toUtc().toIso8601String(),
+      });
+    } on PostgrestException catch (e) {
+      if (e.code == '23505') {
+        throw const AsistenciaException(
+          'Ya registraste tu asistencia en esta charla',
+        );
       }
       rethrow;
     }
@@ -82,8 +214,10 @@ class AsistenciaRepository {
 
   Future<AdminStats> stats() async {
     final charlas = await _db.from('charlas').select('fecha');
-    final estudiantes =
-        await _db.from('perfiles').select('id').eq('rol', 'estudiante');
+    final estudiantes = await _db
+        .from('perfiles')
+        .select('id')
+        .eq('rol', 'estudiante');
     final asist = await _db.from('asistencias').select('id');
     final n = DateTime.now();
     final hoy = DateTime(n.year, n.month, n.day);

@@ -4,6 +4,74 @@
 *.pyc
 *.swp
 .DS_Store
+.Thumbs.db
+.env
+.env.*
+!.env.example
+*.pem
+*.p8
+*.key
+*.jks
+*.keystore
+key.properties
+local.properties
+secrets*.json
+google-services.json
+GoogleService-Info.plist
+
+# Crash and coverage reports
+crashlytics-build.properties
+firebase_crashlytics.ndk_resource_lib/
+.coverage/
+coverage/
+
+# IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.fleet/
+
+# Build outputs
+/build/
+/coverage/
+/.dart_tool/
+/.flutter-plugins/
+/.flutter-plugins-dependencies/
+/.packages
+/.pub/
+/pub-cache/
+
+# Platform build outputs
+android/.gradle/
+android/.kotlin/
+android/app/debug/
+android/app/profile/
+android/app/release/
+android/captures/
+android/local.properties/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/ephemeral/
+ios/Flutter/flutter_export_environment.sh
+ios/Runner/GeneratedPluginRegistrant.*
+macos/Flutter/ephemeral/
+linux/flutter/ephemeral/
+windows/flutter/ephemeral/
+**/DerivedData/
+**/xcuserdata/
+**/*.xcworkspace/xcuserdata/
+
+# OS generated files
+ehthumbs.db
+Desktop.ini
+*.lnk
+
+# Archives and generated APKs
+*.apk
+*.aab
+*.ipa
+*.zip
+*.tar.gz
 .atom/
 .build/
 .buildlog/

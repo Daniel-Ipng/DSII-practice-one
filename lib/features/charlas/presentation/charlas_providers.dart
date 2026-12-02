@@ -40,8 +40,9 @@ class CharlasController extends AsyncNotifier<List<Charla>> {
   }
 }
 
-final charlasProvider =
-    AsyncNotifierProvider<CharlasController, List<Charla>>(CharlasController.new);
+final charlasProvider = AsyncNotifierProvider<CharlasController, List<Charla>>(
+  CharlasController.new,
+);
 
 // ---------- Filtros del catálogo ----------
 
@@ -59,20 +60,37 @@ class FiltrosController extends Notifier<FiltrosState> {
   FiltrosState build() => const FiltrosState();
 
   void setBusqueda(String v) => state = FiltrosState(
-      busqueda: v, area: state.area, ponente: state.ponente, fecha: state.fecha);
+    busqueda: v,
+    area: state.area,
+    ponente: state.ponente,
+    fecha: state.fecha,
+  );
 
   void setArea(String? v) => state = FiltrosState(
-      busqueda: state.busqueda, area: v, ponente: state.ponente, fecha: state.fecha);
+    busqueda: state.busqueda,
+    area: v,
+    ponente: state.ponente,
+    fecha: state.fecha,
+  );
 
   void setPonente(String? v) => state = FiltrosState(
-      busqueda: state.busqueda, area: state.area, ponente: v, fecha: state.fecha);
+    busqueda: state.busqueda,
+    area: state.area,
+    ponente: v,
+    fecha: state.fecha,
+  );
 
   void setFecha(DateTime? v) => state = FiltrosState(
-      busqueda: state.busqueda, area: state.area, ponente: state.ponente, fecha: v);
+    busqueda: state.busqueda,
+    area: state.area,
+    ponente: state.ponente,
+    fecha: v,
+  );
 }
 
-final filtrosProvider =
-    NotifierProvider<FiltrosController, FiltrosState>(FiltrosController.new);
+final filtrosProvider = NotifierProvider<FiltrosController, FiltrosState>(
+  FiltrosController.new,
+);
 
 final charlasFiltradasProvider = Provider<AsyncValue<List<Charla>>>((ref) {
   final f = ref.watch(filtrosProvider);
