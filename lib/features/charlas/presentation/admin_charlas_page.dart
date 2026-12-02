@@ -84,6 +84,11 @@ class _AdminCharlasPageState extends ConsumerState<AdminCharlasPage> {
         title: const Text('Charlas'),
         actions: [
           IconButton(
+            tooltip: 'Importar desde CSV',
+            icon: const Icon(Icons.file_upload_outlined),
+            onPressed: () => _importar(context, ref),
+          ),
+          IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () => ref.read(authControllerProvider.notifier).logout(),
           ),
@@ -97,16 +102,6 @@ class _AdminCharlasPageState extends ConsumerState<AdminCharlasPage> {
           MaterialPageRoute(builder: (_) => const CharlaFormPage()),
         ),
         child: const Icon(Icons.add),
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: FilledButton.icon(
-            onPressed: () => _importar(context, ref),
-            icon: const Icon(Icons.download),
-            label: const Text('Importar CSV'),
-          ),
-        ),
       ),
       body: charlas.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -127,6 +122,18 @@ class _AdminCharlasPageState extends ConsumerState<AdminCharlasPage> {
 
           return Column(
             children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Administra el calendario académico y sus ponentes.',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 child: Center(

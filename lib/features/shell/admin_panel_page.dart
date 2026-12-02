@@ -93,19 +93,19 @@ class AdminPanelPage extends ConsumerWidget {
                   children: [
                     Text(
                       'Hola, ${perfil?.nombres ?? 'administrador'}',
-                      style: AppTextStyles.pageTitle,
+                      style: AppTextStyles.pageTitle.copyWith(fontSize: 27),
                     ),
                     const SizedBox(height: 4),
-                    const Text(
-                      'Resumen de actividad de AsisteUNSAAC.',
+                    Text(
+                      '${n.day.toString().padLeft(2, '0')}/${n.month.toString().padLeft(2, '0')}/${n.year} · Resumen de actividad',
                       style: AppTextStyles.secondary,
                     ),
                     const SizedBox(height: 16),
                     LayoutBuilder(
                       builder: (context, constraints) {
-                        final columns = constraints.maxWidth < 390
+                        final columns = constraints.maxWidth < 340
                             ? 1
-                            : constraints.maxWidth < 760
+                            : constraints.maxWidth < 980
                             ? 2
                             : 3;
                         return GridView.count(
@@ -115,9 +115,9 @@ class AdminPanelPage extends ConsumerWidget {
                           mainAxisSpacing: 10,
                           crossAxisSpacing: 10,
                           childAspectRatio: columns == 1
-                              ? 3.4
+                              ? 3.0
                               : columns == 2
-                              ? 1.9
+                              ? 1.65
                               : 2.4,
                           children: [
                             StatCard(

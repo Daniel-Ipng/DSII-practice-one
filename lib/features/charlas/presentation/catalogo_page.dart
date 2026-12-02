@@ -164,19 +164,19 @@ class CatalogoPage extends ConsumerWidget {
   }
 
   void _mostrarDetalle(BuildContext context, Charla charla) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => _CharlaDetalle(
-        charla: charla,
-        onScan: () {
-          Navigator.pop(sheetContext);
-          Navigator.push(
-            context,
-            MaterialPageRoute<void>(builder: (_) => const EscanearQrPage()),
-          );
-        },
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => _CharlaDetalle(
+          charla: charla,
+          onScan: () {
+            Navigator.pop(context);
+            Navigator.push(
+              context,
+              MaterialPageRoute<void>(builder: (_) => const EscanearQrPage()),
+            );
+          },
+        ),
       ),
     );
   }
@@ -273,60 +273,64 @@ class _CharlaDetalle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 620),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  charla.titulo,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
+    return Scaffold(
+      appBar: AppBar(title: const Text('Detalle de charla')),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 620),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    charla.titulo,
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                Chip(
-                  avatar: const Icon(Icons.category_outlined, size: 18),
-                  label: Text(charla.area),
-                ),
-                const SizedBox(height: 8),
-                _detalle(Icons.person_outline, 'Ponente', charla.ponente),
-                _detalle(
-                  Icons.event_outlined,
-                  'Fecha y hora',
-                  '${charla.fechaCorta} • ${charla.hora}',
-                ),
-                if (charla.lugar != null)
-                  _detalle(Icons.place_outlined, 'Lugar', charla.lugar!),
-                _detalle(
-                  Icons.schedule_outlined,
-                  'Duración',
-                  '${charla.horas} h',
-                ),
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    FilledButton.icon(
-                      onPressed: onScan,
-                      icon: const Icon(Icons.qr_code_scanner),
-                      label: const Text('Escanear asistencia'),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close),
-                      label: const Text('Cerrar'),
-                    ),
-                  ],
-                ),
-              ],
+                  const SizedBox(height: 12),
+                  Chip(
+                    avatar: const Icon(Icons.category_outlined, size: 18),
+                    label: Text(charla.area),
+                  ),
+                  const SizedBox(height: 8),
+                  _detalle(Icons.person_outline, 'Ponente', charla.ponente),
+                  _detalle(
+                    Icons.event_outlined,
+                    'Fecha y hora',
+                    '${charla.fechaCorta} • ${charla.hora}',
+                  ),
+                  if (charla.lugar != null)
+                    _detalle(Icons.place_outlined, 'Lugar', charla.lugar!),
+                  _detalle(
+                    Icons.schedule_outlined,
+                    'Duración',
+                    '${charla.horas} h',
+                  ),
+                  const SizedBox(height: 16),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      FilledButton.icon(
+                        onPressed: onScan,
+                        icon: const Icon(Icons.qr_code_scanner),
+                        label: const Text('Escanear asistencia'),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: const Icon(Icons.close),
+                        label: const Text('Cerrar'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -143,7 +143,7 @@ class EstudianteInicioPage extends ConsumerWidget {
                       const SizedBox(height: 12),
                       LayoutBuilder(
                         builder: (context, constraints) {
-                          final columns = constraints.maxWidth < 390 ? 1 : 2;
+                          final columns = constraints.maxWidth < 340 ? 1 : 2;
                           final width = columns == 1
                               ? constraints.maxWidth
                               : (constraints.maxWidth - 12) / 2;
